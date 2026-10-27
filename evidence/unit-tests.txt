@@ -1,0 +1,23 @@
+✔ Test clampShrinksOversizedPanel() passed
+✔ Test snapNearEdgeOnly() passed
+✔ Test clampKeepsInsideVisibleFrame() passed
+✔ Test savedPositionSurvivesResolutionChange() passed
+✔ Test defaultIsTopRight() passed
+✔ Test lostPanelDetectedAfterDisplayRemoved() passed
+✔ Test removeDoesNotCount() passed
+✔ Test resizeKeepsTopLeft() passed
+✔ Test normalizeRepairsBadData() passed
+✔ Test reorderAndFocus() passed
+✔ Test addCapsAtThreeAndRejectsEmpty() passed
+✔ Test editTrimsAndKeepsTitleOnEmpty() passed
+✔ Test rtlDetection() passed
+✔ Test finishMovesFocusAndCounts() passed
+✔ Test partialFileLoadsWithDefaults() passed
+✔ Test roundTrip() passed
+✔ Test foreignJSONIsTreatedAsCorrupt() passed
+✔ Test corruptFileIsMovedAsideNotDeleted() passed
+✔ Test secondCorruptionGetsItsOwnBackup() passed
+✔ Test unreadableFileIsReportedNotTreatedAsFresh() passed
+✔ Test saveIsAtomicNoTempLeftovers() passed
+✔ Test run with 21 tests in 3 suites passed
+✔ Test run with 21 tests in 3 suites passed after 0.008 seconds.

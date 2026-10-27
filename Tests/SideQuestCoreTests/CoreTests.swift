@@ -1,0 +1,223 @@
+import Foundation
+import CoreGraphics
+import Testing
+@testable import SideQuestCore
+
+@Suite struct BoardTests {
+    @Test func addCapsAtThreeAndRejectsEmpty() {
+        var b = Board()
+        #expect(b.add(title: "   ") == nil)
+        #expect(b.add(title: "A") != nil)
+        #expect(b.add(title: "B") != nil)
+        #expect(b.add(title: "C") != nil)
+        #expect(b.add(title: "D") == nil)
+        #expect(b.quests.map(\.title) == ["A", "B", "C"])
+        #expect(b.focused?.title == "A")
+    }
+
+    @Test func editTrimsAndKeepsTitleOnEmpty() {
+        var b = Board()
+        let q = b.add(title: "  Ship deck \n")!
+        #expect(b.quests[0].title == "Ship deck")
+        b.rename(q.id, to: "")
+        #expect(b.quests[0].title == "Ship deck")
+        b.setSubgoal(q.id, "slide 3 ") // live typing keeps the trailing space
+        #expect(b.quests[0].subgoal == "slide 3 ")
+        b.normalize()                   // trimmed on load
+        #expect(b.quests[0].subgoal == "slide 3")
+        b.rename(q.id, to: String(repeating: "x", count: 200))
+        #expect(b.quests[0].title.count == Board.maxTitleLength)
+    }
+
+    @Test func reorderAndFocus() {
+        var b = Board()
+        let a = b.add(title: "A")!, c = b.add(title: "C")!
+        b.move(c.id, by: -1)
+        #expect(b.quests.map(\.title) == ["C", "A"])
+        b.move(c.id, by: -1) // already first: no-op
+        #expect(b.quests.map(\.title) == ["C", "A"])
+        b.focus(c.id)
+        #expect(b.focusedID == c.id)
+        b.focus(UUID()) // unknown id ignored
+        #expect(b.focusedID == c.id)
+        _ = a
+    }
+
+    @Test func finishMovesFocusAndCounts() {
+        var b = Board()
+        let a = b.add(title: "A")!, c = b.add(title: "C")!
+        b.finish(a.id)
+        #expect(b.completedCount == 1)
+        #expect(b.focusedID == c.id)
+        b.finish(c.id)
+        #expect(b.focusedID == nil)
+        #expect(b.canAdd)
+        #expect(b.completedCount == 2)
+    }
+
+    @Test func removeDoesNotCount() {
+        var b = Board()
+        let a = b.add(title: "A")!
+        b.remove(a.id)
+        #expect(b.quests.isEmpty)
+        #expect(b.completedCount == 0)
+        #expect(b.focusedID == nil)
+    }
+
+    @Test func normalizeRepairsBadData() {
+        var b = Board()
+        let q = Quest(title: "A")
+        b.quests = [q, q, Quest(title: "  "), Quest(title: "B"), Quest(title: "C"), Quest(title: "D")]
+        b.focusedID = UUID()
+        b.completedCount = -4
+        b.normalize()
+        #expect(b.quests.map(\.title) == ["A", "B", "C"])
+        #expect(b.focusedID == q.id)
+        #expect(b.completedCount == 0)
+    }
+
+    @Test func rtlDetection() {
+        #expect(TextDirection.isRTL("לסיים את הדק"))
+        #expect(TextDirection.isRTL("3. לסיים deck"))
+        #expect(!TextDirection.isRTL("Ship deck לסיים"))
+        #expect(!TextDirection.isRTL("123"))
+    }
+}
+
+@Suite struct StoreTests {
+    func tempStore() -> Store {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("sq95-\(UUID().uuidString)")
+        return Store(url: dir.appendingPathComponent("state.json"))
+    }
+
+    @Test func roundTrip() throws {
+        let s = tempStore()
+        #expect(s.load().1 == .fresh)
+        var b = Board()
+        b.add(title: "פודקאסט", subgoal: "לערוך פתיח")
+        b.add(title: "Deck")
+        b.settings.alwaysOnTop = false
+        b.settings.positions["1"] = SavedPosition(dx: 10, dyTop: 20)
+        try s.save(b)
+        let (loaded, result) = s.load()
+        #expect(result == .loaded)
+        #expect(loaded == b)
+    }
+
+    @Test func corruptFileIsMovedAsideNotDeleted() throws {
+        let s = tempStore()
+        try FileManager.default.createDirectory(at: s.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("{not json".utf8).write(to: s.url)
+        let (b, result) = s.load()
+        #expect(b == Board())
+        guard case .recovered(let backup) = result else { Issue.record("expected recovery"); return }
+        #expect(FileManager.default.fileExists(atPath: backup.path))
+        #expect(!FileManager.default.fileExists(atPath: s.url.path))
+        // App keeps working after recovery
+        try s.save(b)
+        #expect(s.load().1 == .loaded)
+    }
+
+    @Test func partialFileLoadsWithDefaults() throws {
+        let s = tempStore()
+        try FileManager.default.createDirectory(at: s.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(#"{"quests":[{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","title":"A","subgoal":""}]}"#.utf8).write(to: s.url)
+        let (b, result) = s.load()
+        #expect(result == .loaded)
+        #expect(b.quests.count == 1)
+        #expect(b.focused?.title == "A")
+        #expect(b.settings.alwaysOnTop)
+    }
+
+    @Test func foreignJSONIsTreatedAsCorrupt() throws {
+        let s = tempStore()
+        try FileManager.default.createDirectory(at: s.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("{}".utf8).write(to: s.url)
+        guard case .recovered = s.load().1 else { Issue.record("{} should be backed up, not overwritten"); return }
+    }
+
+    @Test func secondCorruptionGetsItsOwnBackup() throws {
+        let s = tempStore()
+        let dir = s.url.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try Data("bad1".utf8).write(to: s.url); _ = s.load()
+        try Data("bad2".utf8).write(to: s.url); _ = s.load()
+        let backups = try FileManager.default.contentsOfDirectory(atPath: dir.path).filter { $0.hasPrefix("state.corrupt-") }
+        #expect(backups.count == 2)
+    }
+
+    @Test func unreadableFileIsReportedNotTreatedAsFresh() throws {
+        let s = tempStore()
+        try FileManager.default.createDirectory(at: s.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("{}".utf8).write(to: s.url)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: s.url.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: s.url.path) }
+        guard case .unreadable = s.load().1 else { Issue.record("expected unreadable"); return }
+    }
+
+    @Test func saveIsAtomicNoTempLeftovers() throws {
+        let s = tempStore()
+        for i in 0..<20 { var b = Board(); b.add(title: "Q\(i)"); try s.save(b) }
+        let files = try FileManager.default.contentsOfDirectory(atPath: s.url.deletingLastPathComponent().path)
+        #expect(files == ["state.json"])
+    }
+}
+
+@Suite struct GeometryTests {
+    // Laptop: 1512x982 with menu bar 33pt and dock 70pt at bottom
+    let laptop = CGRect(x: 0, y: 70, width: 1512, height: 879)
+    // External 4K-ish scaled display to the right
+    let big = CGRect(x: 1512, y: -200, width: 2560, height: 1415)
+    let size = CGSize(width: 320, height: 200)
+
+    @Test func clampKeepsInsideVisibleFrame() {
+        let f = PanelGeometry.clamp(CGRect(x: -50, y: 2000, width: 320, height: 200), to: laptop)
+        #expect(f.minX == 0)
+        #expect(f.maxY == laptop.maxY)
+        #expect(laptop.contains(f))
+    }
+
+    @Test func clampShrinksOversizedPanel() {
+        let f = PanelGeometry.clamp(CGRect(x: 0, y: 0, width: 4000, height: 4000), to: laptop)
+        #expect(f == laptop)
+    }
+
+    @Test func snapNearEdgeOnly() {
+        let near = PanelGeometry.snap(CGRect(x: 1512 - 320 - 5, y: 400, width: 320, height: 200), to: laptop)
+        #expect(near.maxX == laptop.maxX - PanelGeometry.margin)
+        #expect(near.minY == 400) // not near top/bottom: untouched
+        let middle = CGRect(x: 600, y: 400, width: 320, height: 200)
+        #expect(PanelGeometry.snap(middle, to: laptop) == middle)
+    }
+
+    @Test func lostPanelDetectedAfterDisplayRemoved() {
+        let onBig = CGRect(x: 3000, y: 500, width: 320, height: 200)
+        #expect(!PanelGeometry.isLost(onBig, visibleFrames: [laptop, big]))
+        #expect(PanelGeometry.isLost(onBig, visibleFrames: [laptop]))
+        #expect(PanelGeometry.bestScreen(for: onBig, visibleFrames: [laptop, big]) == 1)
+        #expect(PanelGeometry.bestScreen(for: onBig, visibleFrames: [laptop]) == nil)
+    }
+
+    @Test func savedPositionSurvivesResolutionChange() {
+        let f = CGRect(x: 2000, y: 900, width: 320, height: 200)
+        let p = PanelGeometry.position(of: f, in: big)
+        #expect(PanelGeometry.frame(size: size, at: p, in: big) == f)
+        // Same display, smaller resolution: stays inside
+        let smaller = CGRect(x: 1512, y: -200, width: 1280, height: 700)
+        let g = PanelGeometry.frame(size: size, at: p, in: smaller)
+        #expect(smaller.contains(g))
+    }
+
+    @Test func defaultIsTopRight() {
+        let f = PanelGeometry.defaultFrame(size: size, in: laptop)
+        #expect(f.maxX == laptop.maxX - PanelGeometry.margin)
+        #expect(f.maxY == laptop.maxY - PanelGeometry.margin)
+    }
+
+    @Test func resizeKeepsTopLeft() {
+        let f = CGRect(x: 100, y: 500, width: 320, height: 200)
+        let g = PanelGeometry.resize(f, to: CGSize(width: 260, height: 80))
+        #expect(g.minX == f.minX)
+        #expect(g.maxY == f.maxY)
+    }
+}
