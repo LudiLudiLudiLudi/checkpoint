@@ -61,7 +61,7 @@ struct TitleBar: View {
                 .overlay(alignment: .leading) {
                     HStack(spacing: 5) {
                         PixelGem()
-                        Text("SideQuest 95").font(Theme.titleFont).foregroundStyle(.white)
+                        Text("SideQuest 95").font(Theme.titleFont).foregroundStyle(Theme.palette.titleText)
                     }
                     .padding(.leading, 5)
                     .allowsHitTesting(false)
@@ -104,7 +104,7 @@ struct TitleBar: View {
         }
         .padding(3)
         .frame(height: 22)
-        .background(LinearGradient(colors: [Theme.purple, Theme.teal], startPoint: .leading, endPoint: .trailing))
+        .background(Theme.titleBar)
     }
 
     private func toggleMode() {
@@ -300,18 +300,8 @@ struct EditView: View {
             }
             if model.board.canAdd {
                 HStack(spacing: 4) {
-                    TextField("", text: $newTitle)
-                        .textFieldStyle(.plain).font(Theme.questFont).foregroundStyle(Theme.ink)
-                        .multilineTextAlignment(TextDirection.isRTL(newTitle) ? .trailing : .leading)
-                        .background(alignment: .leading) {
-                            if newTitle.isEmpty {
-                                Text("New quest… (Enter)").font(Theme.questFont).foregroundStyle(Theme.muted)
-                                    .allowsHitTesting(false)
-                            }
-                        }
-                        .accessibilityLabel("New quest")
+                    NewQuestField(text: $newTitle, onSubmit: add)
                         .padding(4).background(Theme.card).bevel(sunken: true)
-                        .onSubmit(add)
                     Button("Add", action: add).buttonStyle(ChromeButtonStyle())
                         .disabled(Board.clean(newTitle).isEmpty)
                 }
@@ -320,6 +310,7 @@ struct EditView: View {
                     .font(Theme.chromeFont).foregroundStyle(Theme.muted)
             }
             HStack {
+                ThemePicker(model: model)
                 Spacer()
                 Button("Done") {
                     model.editing = false
@@ -336,6 +327,36 @@ struct EditView: View {
     }
 }
 
+/// "New quest" input. Like CommitField, its alignment only follows the text when not typing,
+/// because changing alignment mid-edit ends the edit after one character.
+struct NewQuestField: View {
+    @Binding var text: String
+    let onSubmit: () -> Void
+    @FocusState private var focused: Bool
+    @State private var typingRTL: Bool?
+
+    var body: some View {
+        let rtl = typingRTL ?? TextDirection.isRTL(text)
+        TextField("", text: $text)
+            .textFieldStyle(.plain).font(Theme.questFont).foregroundStyle(Theme.ink)
+            .multilineTextAlignment(rtl ? .trailing : .leading)
+            .environment(\.layoutDirection, .leftToRight)
+            .background(alignment: .leading) {
+                if text.isEmpty {
+                    Text("New quest… (Enter)").font(Theme.questFont).foregroundStyle(Theme.muted)
+                        .allowsHitTesting(false)
+                }
+            }
+            .accessibilityLabel("New quest")
+            .focused($focused)
+            .onChange(of: focused) { _, f in typingRTL = f ? TextDirection.isRTL(text) : nil }
+            .onChange(of: text) { _, t in
+                if t.count > Board.maxTitleLength { text = String(t.prefix(Board.maxTitleLength)) }
+            }
+            .onSubmit(onSubmit)
+    }
+}
+
 /// Text field that saves as you type but keeps its own text, so clearing a title to retype it
 /// doesn't snap back to the old value. Syncs from the model when not being edited.
 struct CommitField: View {
@@ -349,9 +370,14 @@ struct CommitField: View {
 
     @State private var text = ""
     @FocusState private var focused: Bool
+    /// Alignment is frozen while typing. Changing a live NSTextField's alignment ends its editing
+    /// session, which is why only one character got through when it flipped Hebrew <-> English.
+    @State private var typingRTL: Bool?
+
+    private var naturalRTL: Bool { TextDirection.isRTL(text.isEmpty ? (directionHint ?? "") : text) }
 
     var body: some View {
-        let rtl = TextDirection.isRTL(text.isEmpty ? (directionHint ?? "") : text)
+        let rtl = typingRTL ?? naturalRTL
         // macOS ignores placeholder colors on plain fields, so draw a readable one ourselves.
         TextField("", text: $text)
             .textFieldStyle(.plain)
@@ -377,7 +403,39 @@ struct CommitField: View {
                 focused = false
                 NotificationCenter.default.post(name: .sq95EndTyping, object: nil)
             }
-            .onChange(of: focused) { _, f in if !f { text = value } }
+            .onChange(of: focused) { _, f in
+                typingRTL = f ? naturalRTL : nil
+                if !f { text = value }
+            }
+    }
+}
+
+// MARK: - Theme picker
+
+/// Three small previews (title bar + window face) of each look. Click to switch; saved right away.
+struct ThemePicker: View {
+    @ObservedObject var model: AppModel
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text("Theme").font(Theme.chromeFont).foregroundStyle(Theme.muted)
+            ForEach(ThemeID.allCases, id: \.self) { id in
+                let p = Palette.of(id)
+                let on = model.board.settings.theme == id
+                Button { model.board.settings.theme = id } label: {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: p.titleBar.count > 1 ? p.titleBar : [p.titleBar[0], p.titleBar[0]],
+                                       startPoint: .leading, endPoint: .trailing).frame(height: 5)
+                        p.face.frame(height: 9)
+                    }
+                    .frame(width: 22)
+                    .overlay(Rectangle().stroke(on ? Theme.ink : Theme.shadow, lineWidth: on ? 2 : 1))
+                }
+                .buttonStyle(.plain)
+                .help(id.displayName)
+                .accessibilityLabel("Theme \(id.displayName)\(on ? ", selected" : "")")
+            }
+        }
     }
 }
 
@@ -395,6 +453,16 @@ struct StatusStrip: View {
             } else if let s = model.status {
                 Text(s).lineLimit(1)
                 Spacer(minLength: 0)
+            } else if Theme.palette.ledCounter {
+                // Minesweeper layout: quests finished, face, open quests.
+                LEDCounter(value: model.board.completedCount).accessibilityLabel("\(model.board.completedCount) quests finished")
+                Spacer(minLength: 0)
+                Text("☺").font(.system(size: 13))
+                    .frame(width: 18, height: 16).background(Theme.face).bevel()
+                    .accessibilityHidden(true)
+                Spacer(minLength: 0)
+                LEDCounter(value: model.board.quests.count)
+                    .accessibilityLabel("\(model.board.quests.count) of \(Board.maxQuests) quests")
             } else {
                 Text("XP \(model.board.completedCount * 100)")
                 Spacer(minLength: 0)

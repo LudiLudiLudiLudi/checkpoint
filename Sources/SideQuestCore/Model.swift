@@ -17,6 +17,21 @@ public enum ViewMode: String, Codable, CaseIterable {
     case compact, cards
 }
 
+/// Look of the panel. Raw values are what's saved, so don't rename them.
+public enum ThemeID: String, Codable, CaseIterable {
+    case sidequest   // teal + purple 90s (the original look, default)
+    case win95       // classic gray Windows 95, Minesweeper-style counter
+    case quiet       // flat and calm, no gradients
+
+    public var displayName: String {
+        switch self {
+        case .sidequest: return "SideQuest 90s"
+        case .win95: return "Windows 95"
+        case .quiet: return "Quiet"
+        }
+    }
+}
+
 /// Saved panel position for one display, stored relative to that display's visible frame
 /// so it survives resolution / dock changes.
 public struct SavedPosition: Codable, Equatable {
@@ -33,6 +48,7 @@ public struct Settings: Codable, Equatable {
     public var alwaysOnTop = true
     public var positionLocked = false
     public var mode: ViewMode = .cards
+    public var theme: ThemeID = .sidequest
     /// Keyed by display ID (CGDirectDisplayID as string).
     public var positions: [String: SavedPosition] = [:]
     public var lastDisplay: String?
@@ -164,6 +180,7 @@ extension Settings {
         alwaysOnTop = try c.decodeIfPresent(Bool.self, forKey: .alwaysOnTop) ?? alwaysOnTop
         positionLocked = try c.decodeIfPresent(Bool.self, forKey: .positionLocked) ?? positionLocked
         mode = (try? c.decodeIfPresent(ViewMode.self, forKey: .mode)) ?? mode
+        theme = (try? c.decodeIfPresent(ThemeID.self, forKey: .theme)) ?? theme
         positions = (try? c.decodeIfPresent([String: SavedPosition].self, forKey: .positions)) ?? [:]
         lastDisplay = try c.decodeIfPresent(String.self, forKey: .lastDisplay)
     }

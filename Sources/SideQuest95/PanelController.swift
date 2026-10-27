@@ -25,6 +25,31 @@ final class QuestPanel: NSPanel {
 
     override var canBecomeKey: Bool { true }   // needed so text fields can take typing
     override var canBecomeMain: Bool { false }
+
+    /// ⌘X/C/V/A/Z and ⇧⌘Z for the text fields. Normally the app's Edit menu routes these, but this
+    /// is a menu-bar-only app whose panel never activates it, so they did nothing. Handle them here.
+    static let editKeys: [String: Selector] = [
+        "x": #selector(NSText.cut(_:)), "c": #selector(NSText.copy(_:)), "v": #selector(NSText.paste(_:)),
+        "a": #selector(NSText.selectAll(_:)), "z": Selector(("undo:")), "Z": Selector(("redo:")),
+    ]
+
+    func handleEditKey(_ e: NSEvent) -> Bool {
+        guard e.type == .keyDown,
+              e.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.shift, .capsLock]) == .command,
+              let ch = e.charactersIgnoringModifiers?.lowercased(),
+              let sel = QuestPanel.editKeys[e.modifierFlags.contains(.shift) && ch == "z" ? "Z" : ch],
+              let fr = firstResponder as? NSTextView else { return false }   // only while typing in a field
+        return fr.tryToPerform(sel, with: self)
+    }
+
+    override func performKeyEquivalent(with e: NSEvent) -> Bool {
+        handleEditKey(e) || super.performKeyEquivalent(with: e)
+    }
+
+    override func sendEvent(_ e: NSEvent) {
+        if handleEditKey(e) { return }
+        super.sendEvent(e)
+    }
 }
 
 @MainActor

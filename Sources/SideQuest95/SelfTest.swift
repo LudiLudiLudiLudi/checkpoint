@@ -24,6 +24,12 @@ final class SelfTest {
     }
 
     func run() {
+        setvbuf(stdout, nil, _IOLBF, 0)
+        // Real clicks pass through while the test runs, so it can't grab someone's typing.
+        panel.ignoresMouseEvents = true
+        if let t = ProcessInfo.processInfo.environment["SQ95_THEME"].flatMap(ThemeID.init(rawValue:)) {
+            model.board.settings.theme = t
+        }
         let frontBefore = NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "?"
         for (i, s) in NSScreen.screens.enumerated() {
             print("INFO  screen \(i) id=\(s.displayID) frame=\(s.frame) visible=\(s.visibleFrame) scale=\(s.backingScaleFactor)")

@@ -1,0 +1,98 @@
+INFO  theme sidequest
+PASS  [sidequest] cards EN/EN sentence  — field='Hello, world! Step 1-2-3.' want='Hello, world! Step 1-2-3.' model='Hello, world! Step 1-2-3.' caret=25/25
+PASS  [sidequest] cards HE quest, EN sub-goal  — field='slide 4: pricing' want='slide 4: pricing' model='slide 4: pricing' caret=16/16
+PASS  [sidequest] cards EN quest, HE sub-goal  — field='לסגור פתיח של 30 שניות.' want='לסגור פתיח של 30 שניות.' model='לסגור פתיח של 30 שניות.' caret=23/23
+PASS  [sidequest] cards HE/HE sentence  — field='שלום, עולם! מה נשמע?' want='שלום, עולם! מה נשמע?' model='שלום, עולם! מה נשמע?' caret=20/20
+PASS  [sidequest] cards mixed HE+EN  — field='פרק 96: intro + outro, ואז CTA' want='פרק 96: intro + outro, ואז CTA' model='פרק 96: intro + outro, ואז CTA' caret=30/30
+PASS  [sidequest] cards very fast typing (burst)  — field='the quick brown fox jumps' want='the quick brown fox jumps' model='the quick brown fox jumps' caret=25/25
+PASS  [sidequest] cards very fast Hebrew (burst)  — field='שועל חום קופץ' want='שועל חום קופץ' model='שועל חום קופץ' caret=13/13
+PASS  [sidequest] Backspace  — field='abXY' want='abXY' model='abXY' caret=4/4
+PASS  [sidequest] Backspace over a direction flip  — field='abc' want='abc' model='abc' caret=3/3
+PASS  [sidequest] Arrows + insert in the middle  — field='abcd' want='abcd' model='abcd'
+PASS  [sidequest] Forward Delete  — field='abcd' want='abcd' model='abcd'
+PASS  [sidequest] Shift+arrows select, then replace  — field='hello there' want='hello there' model='hello there' caret=11/11
+PASS  [sidequest] Cmd+A then type replaces all  — field='new' want='new' model='new' caret=3/3
+PASS  [sidequest] Cmd+V paste (EN)  — field='pasted step!' want='pasted step!' model='pasted step!' caret=12/12
+PASS  [sidequest] Cmd+V paste (HE) then type  — field='טקסט מודבק ועוד' want='טקסט מודבק ועוד' model='טקסט מודבק ועוד' caret=15/15
+PASS  [sidequest] Cmd+X cut then Cmd+V  — field='cab' want='cab' model='cab' caret=3/3
+PASS  [sidequest] Cmd+Z undo last typing  — field='' want='' model=''
+PASS  [sidequest] Enter saves and gives keyboard back  — field='done step' want='done step' model='done step' key=false
+PASS  [sidequest] Leave (Enter) and re-enter, keep typing  — field='first second' want='first second' model='first second' caret=12/12
+PASS  [sidequest] Esc in edit mode ends editing  — want='Quest ARenamed' model='Quest ARenamed' editing=false
+PASS  [sidequest] Tab moves title -> sub-goal, typing continues  — field='sub' want='sub' model='sub' caret=3/3 title='Title'
+PASS  [sidequest] edit: rename title EN  — field='Abc def' want='Abc def' model='Abc def' caret=7/7
+PASS  [sidequest] edit: rename title HE  — field='משימה חדשה' want='משימה חדשה' model='משימה חדשה' caret=10/10
+PASS  [sidequest] edit: sub-goal HE  — field='תת יעד, עם פסיק.' want='תת יעד, עם פסיק.' model='תת יעד, עם פסיק.' caret=16/16
+PASS  [sidequest] edit: new quest EN + Enter adds it  — field='' want='' ["Proposal deck"]
+PASS  [sidequest] edit: new quest HE + Enter adds it  — field='' want='' ["פרק חדש לפודקאסט"]
+PASS  [sidequest] pin off/on while typing  — field='abcdef' want='abcdef' model='abcdef' caret=6/6
+PASS  [sidequest] theme switch while typing  — field='abcdef' want='abcdef' model='abcdef' caret=6/6
+PASS  [sidequest] typing in quest 2 of 3 (others untouched)  — field='second step' want='second step' model='second step' caret=11/11
+PASS  [sidequest] compact -> cards keeps typed text  — field='kept' want='kept' model='kept'
+PASS  [sidequest] 80-char cap holds, no crash  — field='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' want='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' model='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' caret=80/80
+INFO  theme win95
+PASS  [win95] cards EN/EN sentence  — field='Hello, world! Step 1-2-3.' want='Hello, world! Step 1-2-3.' model='Hello, world! Step 1-2-3.' caret=25/25
+PASS  [win95] cards HE quest, EN sub-goal  — field='slide 4: pricing' want='slide 4: pricing' model='slide 4: pricing' caret=16/16
+PASS  [win95] cards EN quest, HE sub-goal  — field='לסגור פתיח של 30 שניות.' want='לסגור פתיח של 30 שניות.' model='לסגור פתיח של 30 שניות.' caret=23/23
+PASS  [win95] cards HE/HE sentence  — field='שלום, עולם! מה נשמע?' want='שלום, עולם! מה נשמע?' model='שלום, עולם! מה נשמע?' caret=20/20
+PASS  [win95] cards mixed HE+EN  — field='פרק 96: intro + outro, ואז CTA' want='פרק 96: intro + outro, ואז CTA' model='פרק 96: intro + outro, ואז CTA' caret=30/30
+PASS  [win95] cards very fast typing (burst)  — field='the quick brown fox jumps' want='the quick brown fox jumps' model='the quick brown fox jumps' caret=25/25
+PASS  [win95] cards very fast Hebrew (burst)  — field='שועל חום קופץ' want='שועל חום קופץ' model='שועל חום קופץ' caret=13/13
+PASS  [win95] Backspace  — field='abXY' want='abXY' model='abXY' caret=4/4
+PASS  [win95] Backspace over a direction flip  — field='abc' want='abc' model='abc' caret=3/3
+PASS  [win95] Arrows + insert in the middle  — field='abcd' want='abcd' model='abcd'
+PASS  [win95] Forward Delete  — field='abcd' want='abcd' model='abcd'
+PASS  [win95] Shift+arrows select, then replace  — field='hello there' want='hello there' model='hello there' caret=11/11
+PASS  [win95] Cmd+A then type replaces all  — field='new' want='new' model='new' caret=3/3
+PASS  [win95] Cmd+V paste (EN)  — field='pasted step!' want='pasted step!' model='pasted step!' caret=12/12
+PASS  [win95] Cmd+V paste (HE) then type  — field='טקסט מודבק ועוד' want='טקסט מודבק ועוד' model='טקסט מודבק ועוד' caret=15/15
+PASS  [win95] Cmd+X cut then Cmd+V  — field='cab' want='cab' model='cab' caret=3/3
+PASS  [win95] Cmd+Z undo last typing  — field='' want='' model=''
+PASS  [win95] Enter saves and gives keyboard back  — field='done step' want='done step' model='done step' key=false
+PASS  [win95] Leave (Enter) and re-enter, keep typing  — field='first second' want='first second' model='first second' caret=12/12
+PASS  [win95] Esc in edit mode ends editing  — want='Quest ARenamed' model='Quest ARenamed' editing=false
+PASS  [win95] Tab moves title -> sub-goal, typing continues  — field='sub' want='sub' model='sub' caret=3/3 title='Title'
+PASS  [win95] edit: rename title EN  — field='Abc def' want='Abc def' model='Abc def' caret=7/7
+PASS  [win95] edit: rename title HE  — field='משימה חדשה' want='משימה חדשה' model='משימה חדשה' caret=10/10
+PASS  [win95] edit: sub-goal HE  — field='תת יעד, עם פסיק.' want='תת יעד, עם פסיק.' model='תת יעד, עם פסיק.' caret=16/16
+PASS  [win95] edit: new quest EN + Enter adds it  — field='' want='' ["Proposal deck"]
+PASS  [win95] edit: new quest HE + Enter adds it  — field='' want='' ["פרק חדש לפודקאסט"]
+PASS  [win95] pin off/on while typing  — field='abcdef' want='abcdef' model='abcdef' caret=6/6
+PASS  [win95] theme switch while typing  — field='abcdef' want='abcdef' model='abcdef' caret=6/6
+PASS  [win95] typing in quest 2 of 3 (others untouched)  — field='second step' want='second step' model='second step' caret=11/11
+PASS  [win95] compact -> cards keeps typed text  — field='kept' want='kept' model='kept'
+PASS  [win95] 80-char cap holds, no crash  — field='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' want='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' model='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' caret=80/80
+INFO  theme quiet
+PASS  [quiet] cards EN/EN sentence  — field='Hello, world! Step 1-2-3.' want='Hello, world! Step 1-2-3.' model='Hello, world! Step 1-2-3.' caret=25/25
+PASS  [quiet] cards HE quest, EN sub-goal  — field='slide 4: pricing' want='slide 4: pricing' model='slide 4: pricing' caret=16/16
+PASS  [quiet] cards EN quest, HE sub-goal  — field='לסגור פתיח של 30 שניות.' want='לסגור פתיח של 30 שניות.' model='לסגור פתיח של 30 שניות.' caret=23/23
+PASS  [quiet] cards HE/HE sentence  — field='שלום, עולם! מה נשמע?' want='שלום, עולם! מה נשמע?' model='שלום, עולם! מה נשמע?' caret=20/20
+PASS  [quiet] cards mixed HE+EN  — field='פרק 96: intro + outro, ואז CTA' want='פרק 96: intro + outro, ואז CTA' model='פרק 96: intro + outro, ואז CTA' caret=30/30
+PASS  [quiet] cards very fast typing (burst)  — field='the quick brown fox jumps' want='the quick brown fox jumps' model='the quick brown fox jumps' caret=25/25
+PASS  [quiet] cards very fast Hebrew (burst)  — field='שועל חום קופץ' want='שועל חום קופץ' model='שועל חום קופץ' caret=13/13
+PASS  [quiet] Backspace  — field='abXY' want='abXY' model='abXY' caret=4/4
+PASS  [quiet] Backspace over a direction flip  — field='abc' want='abc' model='abc' caret=3/3
+PASS  [quiet] Arrows + insert in the middle  — field='abcd' want='abcd' model='abcd'
+PASS  [quiet] Forward Delete  — field='abcd' want='abcd' model='abcd'
+PASS  [quiet] Shift+arrows select, then replace  — field='hello there' want='hello there' model='hello there' caret=11/11
+PASS  [quiet] Cmd+A then type replaces all  — field='new' want='new' model='new' caret=3/3
+PASS  [quiet] Cmd+V paste (EN)  — field='pasted step!' want='pasted step!' model='pasted step!' caret=12/12
+PASS  [quiet] Cmd+V paste (HE) then type  — field='טקסט מודבק ועוד' want='טקסט מודבק ועוד' model='טקסט מודבק ועוד' caret=15/15
+PASS  [quiet] Cmd+X cut then Cmd+V  — field='cab' want='cab' model='cab' caret=3/3
+PASS  [quiet] Cmd+Z undo last typing  — field='' want='' model=''
+PASS  [quiet] Enter saves and gives keyboard back  — field='done step' want='done step' model='done step' key=false
+PASS  [quiet] Leave (Enter) and re-enter, keep typing  — field='first second' want='first second' model='first second' caret=12/12
+PASS  [quiet] Esc in edit mode ends editing  — want='Quest ARenamed' model='Quest ARenamed' editing=false
+PASS  [quiet] Tab moves title -> sub-goal, typing continues  — field='sub' want='sub' model='sub' caret=3/3 title='Title'
+PASS  [quiet] edit: rename title EN  — field='Abc def' want='Abc def' model='Abc def' caret=7/7
+PASS  [quiet] edit: rename title HE  — field='משימה חדשה' want='משימה חדשה' model='משימה חדשה' caret=10/10
+PASS  [quiet] edit: sub-goal HE  — field='תת יעד, עם פסיק.' want='תת יעד, עם פסיק.' model='תת יעד, עם פסיק.' caret=16/16
+PASS  [quiet] edit: new quest EN + Enter adds it  — field='' want='' ["Proposal deck"]
+PASS  [quiet] edit: new quest HE + Enter adds it  — field='' want='' ["פרק חדש לפודקאסט"]
+PASS  [quiet] pin off/on while typing  — field='abcdef' want='abcdef' model='abcdef' caret=6/6
+PASS  [quiet] theme switch while typing  — field='abcdef' want='abcdef' model='abcdef' caret=6/6
+PASS  [quiet] typing in quest 2 of 3 (others untouched)  — field='second step' want='second step' model='second step' caret=11/11
+PASS  [quiet] compact -> cards keeps typed text  — field='kept' want='kept' model='kept'
+PASS  [quiet] 80-char cap holds, no crash  — field='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' want='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' model='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' caret=80/80
+INFO  left on disk for relaunch: ["relaunch EN step", "צעד אחרי הפעלה מחדש"] theme=win95
+RESULT 93/93 passed

@@ -221,3 +221,36 @@ import Testing
         #expect(g.maxY == f.maxY)
     }
 }
+
+@Suite struct ThemeTests {
+    @Test func oldFileWithoutThemeGetsDefault() throws {
+        let json = #"{"version":1,"quests":[{"id":"8D1B6A4E-1C2B-4F7E-9C1A-1D2E3F4A5B6C","title":"A","subgoal":""}],"settings":{"alwaysOnTop":false}}"#
+        let b = try JSONDecoder().decode(Board.self, from: Data(json.utf8))
+        #expect(b.settings.theme == .sidequest)
+        #expect(b.settings.alwaysOnTop == false)
+        #expect(b.quests.count == 1)
+    }
+
+    @Test func unknownThemeFallsBackWithoutLosingQuests() throws {
+        let json = #"{"version":1,"quests":[{"id":"8D1B6A4E-1C2B-4F7E-9C1A-1D2E3F4A5B6C","title":"A","subgoal":"s"}],"settings":{"theme":"vaporwave3000","mode":"compact"}}"#
+        let b = try JSONDecoder().decode(Board.self, from: Data(json.utf8))
+        #expect(b.settings.theme == .sidequest)
+        #expect(b.settings.mode == .compact)
+        #expect(b.quests.first?.subgoal == "s")
+    }
+
+    @Test func themeRoundTripsThroughStore() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = Store(url: dir.appendingPathComponent("state.json"))
+        for id in ThemeID.allCases {
+            var b = Board()
+            b.add(title: "פרק 96", subgoal: "step")
+            b.settings.theme = id
+            try store.save(b)
+            let (loaded, result) = store.load()
+            #expect(result == .loaded)
+            #expect(loaded.settings.theme == id)
+            #expect(loaded.quests == b.quests)
+        }
+    }
+}

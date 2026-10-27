@@ -4,7 +4,12 @@ import SideQuestCore
 /// Observable wrapper around the Board: every change is saved (debounced, atomic).
 @MainActor
 final class AppModel: ObservableObject {
-    @Published var board: Board { didSet { if board != oldValue { scheduleSave() } } }
+    @Published var board: Board {
+        didSet {
+            if board.settings.theme != oldValue.settings.theme { Theme.palette = .of(board.settings.theme) }
+            if board != oldValue { scheduleSave() }
+        }
+    }
     @Published var editing = false
     /// Short-lived message in the status strip (finish quips).
     @Published var status: String?
@@ -21,6 +26,7 @@ final class AppModel: ObservableObject {
         self.store = store
         let (board, result) = store.load()
         self.board = board
+        Theme.palette = .of(board.settings.theme)
         if case .recovered(let backup) = result {
             notice = "Save file was scrambled. Backup kept as \(backup.lastPathComponent). Fresh start."
         } else if case .unreadable(let why) = result {

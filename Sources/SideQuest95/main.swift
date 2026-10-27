@@ -33,6 +33,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         src.resume()
         sigterm = src
 
+        if CommandLine.arguments.contains("--showfields") {
+            TypeTest(app: self).showFields()
+            return
+        }
+        if CommandLine.arguments.contains("--typetest") {
+            TypeTest(app: self).run()
+            return
+        }
         if CommandLine.arguments.contains("--selftest") {
             SelfTest(app: self).run()
             return
@@ -53,6 +61,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(item("Lock Position", #selector(toggleLock), on: s.positionLocked))
         menu.addItem(item("Compact Mode", #selector(toggleCompact), on: s.mode == .compact))
         menu.addItem(item("Bring Panel Here", #selector(bringHere)))
+        let themes = NSMenu()
+        for id in ThemeID.allCases {
+            let i = item(id.displayName, #selector(pickTheme(_:)), on: s.theme == id)
+            i.representedObject = id.rawValue
+            themes.addItem(i)
+        }
+        let themeItem = NSMenuItem(title: "Theme", action: nil, keyEquivalent: "")
+        themeItem.submenu = themes
+        menu.addItem(themeItem)
         menu.addItem(.separator())
         menu.addItem(item("Quit SideQuest 95", #selector(quit), key: "q"))
     }
@@ -74,6 +91,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func toggleLock() { model.board.settings.positionLocked.toggle() }
     @objc func toggleCompact() {
         model.board.settings.mode = model.board.settings.mode == .compact ? .cards : .compact
+    }
+    @objc func pickTheme(_ sender: NSMenuItem) {
+        if let raw = sender.representedObject as? String, let id = ThemeID(rawValue: raw) { model.board.settings.theme = id }
     }
     @objc func bringHere() { panel.bringToMouseScreen() }
     @objc func quit() { NSApp.terminate(nil) }
