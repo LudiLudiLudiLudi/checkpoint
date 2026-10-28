@@ -1,4 +1,4 @@
-# SideQuest 95
+# Checkpoint (formerly SideQuest 95)
 
 Three quests. One next step each. Without opening another 95 windows.
 
@@ -10,15 +10,15 @@ sub-goal of each. It runs locally only: no server, no account, no telemetry, no 
 ```bash
 cd runs/sidequest95/app
 scripts/test.sh          # unit tests (model, storage, geometry)
-scripts/build_app.sh     # -> build/SideQuest 95.app (ad-hoc local signature)
-open "build/SideQuest 95.app"
+scripts/build_app.sh     # -> build/next/Checkpoint.app (ad-hoc local signature)
+open "build/next/Checkpoint.app"
 ```
 
 Live self-test on the real panel. It uses a temporary save file and never touches your quests:
 
 ```bash
 T=$(mktemp -d); SQ95_STATE=$T/state.json SQ95_OUT=$PWD/evidence \
-  "build/SideQuest 95.app/Contents/MacOS/SideQuest95" --selftest
+  "build/next/Checkpoint.app/Contents/MacOS/SideQuest95" --selftest
 ```
 
 Data is saved to `~/Library/Application Support/SideQuest95/state.json`.
@@ -46,3 +46,22 @@ Data is saved to `~/Library/Application Support/SideQuest95/state.json`.
 4. Type a sub-goal and press Enter. The keyboard goes back to Chrome.
 5. With an external screen: put the panel there, unplug, check it's on the laptop. Replug and check it's back on the big screen.
 6. Hebrew: add `פודקאסט: פרק 96`. It should align right.
+
+## Checkpoint 0.2.0 (2026-10-28)
+
+- Renamed SideQuest 95 -> **Checkpoint** (working name). Bundle id `local.eyal.sidequest95` and data folder
+  `~/Library/Application Support/SideQuest95` are unchanged, so quests, focus, position and theme carry over.
+  Old theme names (`win95`, `sidequest`, `quiet`) open as Minesweeper 95.
+- Four themes (edit mode, bottom row, or menu bar > Theme): Minesweeper 95, Strategy 98, LAN Party HUD,
+  Y2K MP3 Player. All pixel icons are drawn in code (`PixelArt` in Theme.swift), no copied assets.
+- Hebrew one-character bug: changing a live text field's alignment ends its edit. Alignment is frozen while typing.
+- Headless check (no window, no menu bar item, can't activate, temp data; safe while you work):
+
+```bash
+CP_OUT=$PWD/evidence/checkpoint/themes build/next/Checkpoint.app/Contents/MacOS/SideQuest95 --headless-check
+```
+
+  It types into the real fields with the fix on (must pass) and off (must break: proves the test sees the bug).
+  Limits: synthetic key events straight to the window. It does not cover a physical Hebrew keyboard,
+  layout switching, marked text, caret/selection or a real key window. That still needs one manual try.
+- Updating: quit the running copy from the menu bar, then `open build/next/Checkpoint.app`.

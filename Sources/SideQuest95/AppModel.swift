@@ -6,7 +6,7 @@ import SideQuestCore
 final class AppModel: ObservableObject {
     @Published var board: Board {
         didSet {
-            if board.settings.theme != oldValue.settings.theme { Theme.palette = .of(board.settings.theme) }
+            if board.settings.theme != oldValue.settings.theme { Theme.current = board.settings.theme }
             if board != oldValue { scheduleSave() }
         }
     }
@@ -26,7 +26,7 @@ final class AppModel: ObservableObject {
         self.store = store
         let (board, result) = store.load()
         self.board = board
-        Theme.palette = .of(board.settings.theme)
+        Theme.current = board.settings.theme
         if case .recovered(let backup) = result {
             notice = "Save file was scrambled. Backup kept as \(backup.lastPathComponent). Fresh start."
         } else if case .unreadable(let why) = result {

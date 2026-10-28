@@ -1,0 +1,86 @@
+INFO  isolation: activationPolicy=prohibited, window visible=false, NSApp.isActive=false
+INFO  snapshot minesweeper/cards.png 320x207pt
+INFO  snapshot minesweeper/compact.png 280x91pt
+INFO  snapshot minesweeper/compact-hebrew.png 280x91pt
+INFO  snapshot minesweeper/edit.png 320x236pt
+INFO  snapshot rts/cards.png 320x203pt
+INFO  snapshot rts/compact.png 280x87pt
+INFO  snapshot rts/compact-hebrew.png 280x87pt
+INFO  snapshot rts/edit.png 320x232pt
+INFO  snapshot lan/cards.png 320x203pt
+INFO  snapshot lan/compact.png 280x87pt
+INFO  snapshot lan/compact-hebrew.png 280x87pt
+INFO  snapshot lan/edit.png 320x232pt
+INFO  snapshot y2k/cards.png 320x206pt
+INFO  snapshot y2k/compact.png 280x90pt
+INFO  snapshot y2k/compact-hebrew.png 280x90pt
+INFO  snapshot y2k/edit.png 320x235pt
+INFO  typing regression, fix ON
+PASS  [fix on][minesweeper] cards: EN quest, HE sub-goal  — field='לסגור פתיח של 30 שניות.' model='לסגור פתיח של 30 שניות.'
+PASS  [fix on][minesweeper] cards: HE quest, HE sub-goal  — field='שלום, עולם! מה נשמע?' model='שלום, עולם! מה נשמע?'
+PASS  [fix on][minesweeper] cards: HE quest, EN sub-goal  — field='slide 4: pricing' model='slide 4: pricing'
+PASS  [fix on][minesweeper] cards: EN quest, EN sub-goal  — field='Hello, world! Step 1-2-3.' model='Hello, world! Step 1-2-3.'
+PASS  [fix on][minesweeper] cards: mixed HE+EN  — field='פרק 96: intro + outro, ואז CTA' model='פרק 96: intro + outro, ואז CTA'
+PASS  [fix on][minesweeper] edit: rename EN title in Hebrew  — field='משימה חדשה' model='משימה חדשה'
+PASS  [fix on][minesweeper] edit: HE sub-goal under EN title  — field='תת יעד, עם פסיק.' model='תת יעד, עם פסיק.'
+PASS  [fix on][minesweeper] edit: new quest typed in Hebrew  — field='פרק חדש לפודקאסט' model=''
+PASS  [fix on][rts] cards: EN quest, HE sub-goal  — field='לסגור פתיח של 30 שניות.' model='לסגור פתיח של 30 שניות.'
+PASS  [fix on][rts] cards: HE quest, HE sub-goal  — field='שלום, עולם! מה נשמע?' model='שלום, עולם! מה נשמע?'
+PASS  [fix on][rts] cards: HE quest, EN sub-goal  — field='slide 4: pricing' model='slide 4: pricing'
+PASS  [fix on][rts] cards: EN quest, EN sub-goal  — field='Hello, world! Step 1-2-3.' model='Hello, world! Step 1-2-3.'
+PASS  [fix on][rts] cards: mixed HE+EN  — field='פרק 96: intro + outro, ואז CTA' model='פרק 96: intro + outro, ואז CTA'
+PASS  [fix on][rts] edit: rename EN title in Hebrew  — field='משימה חדשה' model='משימה חדשה'
+PASS  [fix on][rts] edit: HE sub-goal under EN title  — field='תת יעד, עם פסיק.' model='תת יעד, עם פסיק.'
+PASS  [fix on][rts] edit: new quest typed in Hebrew  — field='פרק חדש לפודקאסט' model=''
+PASS  [fix on][lan] cards: EN quest, HE sub-goal  — field='לסגור פתיח של 30 שניות.' model='לסגור פתיח של 30 שניות.'
+PASS  [fix on][lan] cards: HE quest, HE sub-goal  — field='שלום, עולם! מה נשמע?' model='שלום, עולם! מה נשמע?'
+PASS  [fix on][lan] cards: HE quest, EN sub-goal  — field='slide 4: pricing' model='slide 4: pricing'
+PASS  [fix on][lan] cards: EN quest, EN sub-goal  — field='Hello, world! Step 1-2-3.' model='Hello, world! Step 1-2-3.'
+PASS  [fix on][lan] cards: mixed HE+EN  — field='פרק 96: intro + outro, ואז CTA' model='פרק 96: intro + outro, ואז CTA'
+PASS  [fix on][lan] edit: rename EN title in Hebrew  — field='משימה חדשה' model='משימה חדשה'
+PASS  [fix on][lan] edit: HE sub-goal under EN title  — field='תת יעד, עם פסיק.' model='תת יעד, עם פסיק.'
+PASS  [fix on][lan] edit: new quest typed in Hebrew  — field='פרק חדש לפודקאסט' model=''
+PASS  [fix on][y2k] cards: EN quest, HE sub-goal  — field='לסגור פתיח של 30 שניות.' model='לסגור פתיח של 30 שניות.'
+PASS  [fix on][y2k] cards: HE quest, HE sub-goal  — field='שלום, עולם! מה נשמע?' model='שלום, עולם! מה נשמע?'
+PASS  [fix on][y2k] cards: HE quest, EN sub-goal  — field='slide 4: pricing' model='slide 4: pricing'
+PASS  [fix on][y2k] cards: EN quest, EN sub-goal  — field='Hello, world! Step 1-2-3.' model='Hello, world! Step 1-2-3.'
+PASS  [fix on][y2k] cards: mixed HE+EN  — field='פרק 96: intro + outro, ואז CTA' model='פרק 96: intro + outro, ואז CTA'
+PASS  [fix on][y2k] edit: rename EN title in Hebrew  — field='משימה חדשה' model='משימה חדשה'
+PASS  [fix on][y2k] edit: HE sub-goal under EN title  — field='תת יעד, עם פסיק.' model='תת יעד, עם פסיק.'
+PASS  [fix on][y2k] edit: new quest typed in Hebrew  — field='פרק חדש לפודקאסט' model=''
+INFO  control run, fix OFF (these SHOULD fail, proving the test can see the bug)
+INFO  [fix off][minesweeper] cards: EN quest, HE sub-goal: BROKEN field='ל'
+INFO  [fix off][minesweeper] cards: HE quest, HE sub-goal: ok field='שלום, עולם! מה נשמע?'
+INFO  [fix off][minesweeper] cards: HE quest, EN sub-goal: BROKEN field='s'
+INFO  [fix off][minesweeper] cards: EN quest, EN sub-goal: ok field='Hello, world! Step 1-2-3.'
+INFO  [fix off][minesweeper] cards: mixed HE+EN: BROKEN field='פ'
+INFO  [fix off][minesweeper] edit: rename EN title in Hebrew: BROKEN field='מ'
+INFO  [fix off][minesweeper] edit: HE sub-goal under EN title: BROKEN field='ת'
+INFO  [fix off][minesweeper] edit: new quest typed in Hebrew: BROKEN field='פ'
+INFO  [fix off][rts] cards: EN quest, HE sub-goal: BROKEN field='ל'
+INFO  [fix off][rts] cards: HE quest, HE sub-goal: ok field='שלום, עולם! מה נשמע?'
+INFO  [fix off][rts] cards: HE quest, EN sub-goal: BROKEN field='s'
+INFO  [fix off][rts] cards: EN quest, EN sub-goal: ok field='Hello, world! Step 1-2-3.'
+INFO  [fix off][rts] cards: mixed HE+EN: BROKEN field='פ'
+INFO  [fix off][rts] edit: rename EN title in Hebrew: BROKEN field='מ'
+INFO  [fix off][rts] edit: HE sub-goal under EN title: BROKEN field='ת'
+INFO  [fix off][rts] edit: new quest typed in Hebrew: BROKEN field='פ'
+INFO  [fix off][lan] cards: EN quest, HE sub-goal: BROKEN field='ל'
+INFO  [fix off][lan] cards: HE quest, HE sub-goal: ok field='שלום, עולם! מה נשמע?'
+INFO  [fix off][lan] cards: HE quest, EN sub-goal: BROKEN field='s'
+INFO  [fix off][lan] cards: EN quest, EN sub-goal: ok field='Hello, world! Step 1-2-3.'
+INFO  [fix off][lan] cards: mixed HE+EN: BROKEN field='פ'
+INFO  [fix off][lan] edit: rename EN title in Hebrew: BROKEN field='מ'
+INFO  [fix off][lan] edit: HE sub-goal under EN title: BROKEN field='ת'
+INFO  [fix off][lan] edit: new quest typed in Hebrew: BROKEN field='פ'
+INFO  [fix off][y2k] cards: EN quest, HE sub-goal: BROKEN field='ל'
+INFO  [fix off][y2k] cards: HE quest, HE sub-goal: ok field='שלום, עולם! מה נשמע?'
+INFO  [fix off][y2k] cards: HE quest, EN sub-goal: BROKEN field='s'
+INFO  [fix off][y2k] cards: EN quest, EN sub-goal: ok field='Hello, world! Step 1-2-3.'
+INFO  [fix off][y2k] cards: mixed HE+EN: BROKEN field='פ'
+INFO  [fix off][y2k] edit: rename EN title in Hebrew: BROKEN field='מ'
+INFO  [fix off][y2k] edit: HE sub-goal under EN title: BROKEN field='ת'
+INFO  [fix off][y2k] edit: new quest typed in Hebrew: BROKEN field='פ'
+PASS  control: fix OFF reproduces the one-character bug  — 24/24 direction-flip cases failed without the fix
+PASS  still never visible / never active  — visible=false active=false
+RESULT 34/34 passed

@@ -60,13 +60,13 @@ struct TitleBar: View {
             DragHandle(onDrag: actions.drag, onDoubleClick: toggleMode)
                 .overlay(alignment: .leading) {
                     HStack(spacing: 5) {
-                        PixelGem()
-                        Text("SideQuest 95").font(Theme.titleFont).foregroundStyle(Theme.palette.titleText)
+                        PixelIcon(art: Theme.palette.logo, scale: 1.5)
+                        Text(Theme.palette.title).font(Theme.titleFont).foregroundStyle(Theme.palette.titleText)
                     }
                     .padding(.leading, 5)
                     .allowsHitTesting(false)
                 }
-                .accessibilityLabel("SideQuest 95 title bar. Drag to move.")
+                .accessibilityLabel("Checkpoint title bar. Drag to move.")
 
             Button { model.board.settings.alwaysOnTop.toggle() } label: {
                 Image(systemName: s.alwaysOnTop ? "pin.fill" : "pin.slash").font(.system(size: 8, weight: .bold))
@@ -110,17 +110,6 @@ struct TitleBar: View {
     private func toggleMode() {
         model.board.settings.mode = model.board.settings.mode == .compact ? .cards : .compact
     }
-}
-
-/// 2x2 "pixel" logo: four tiny squares, no animation.
-struct PixelGem: View {
-    var body: some View {
-        VStack(spacing: 1) {
-            HStack(spacing: 1) { px(.white); px(Color(red: 0.55, green: 0.85, blue: 0.82)) }
-            HStack(spacing: 1) { px(Color(red: 0.75, green: 0.68, blue: 0.95)); px(.white) }
-        }
-    }
-    private func px(_ c: Color) -> some View { Rectangle().fill(c).frame(width: 4, height: 4) }
 }
 
 /// AppKit view that starts a native window drag (works with a borderless panel).
@@ -168,9 +157,8 @@ struct QuestCard: View {
     var body: some View {
         HStack(alignment: .top, spacing: 6) {
             Button { model.board.focus(quest.id) } label: {
-                Text(focused ? "▶" : "○").font(.system(size: 10, weight: .bold, design: .monospaced))
-                    .foregroundStyle(focused ? Theme.teal : Theme.muted)
-                    .frame(width: 12, height: 16)
+                PixelIcon(art: focused ? Theme.palette.focusMark : Theme.palette.idleMark, scale: 1.4)
+                    .frame(width: 14, height: 16)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(focused ? "\(quest.title), current focus" : "Focus on \(quest.title)")
@@ -232,7 +220,7 @@ struct CompactView: View {
     var body: some View {
         if let q = model.board.focused {
             HStack(spacing: 6) {
-                Text("▶").font(.system(size: 10, weight: .bold, design: .monospaced)).foregroundStyle(Theme.teal)
+                PixelIcon(art: Theme.palette.focusMark, scale: 1.4)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(q.title).font(Theme.questFont).foregroundStyle(Theme.ink).lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -336,7 +324,7 @@ struct NewQuestField: View {
     @State private var typingRTL: Bool?
 
     var body: some View {
-        let rtl = typingRTL ?? TextDirection.isRTL(text)
+        let rtl = (TypingFix.freezeAlignment ? typingRTL : nil) ?? TextDirection.isRTL(text)
         TextField("", text: $text)
             .textFieldStyle(.plain).font(Theme.questFont).foregroundStyle(Theme.ink)
             .multilineTextAlignment(rtl ? .trailing : .leading)
@@ -377,7 +365,7 @@ struct CommitField: View {
     private var naturalRTL: Bool { TextDirection.isRTL(text.isEmpty ? (directionHint ?? "") : text) }
 
     var body: some View {
-        let rtl = typingRTL ?? naturalRTL
+        let rtl = (TypingFix.freezeAlignment ? typingRTL : nil) ?? naturalRTL
         // macOS ignores placeholder colors on plain fields, so draw a readable one ourselves.
         TextField("", text: $text)
             .textFieldStyle(.plain)
@@ -412,13 +400,13 @@ struct CommitField: View {
 
 // MARK: - Theme picker
 
-/// Three small previews (title bar + window face) of each look. Click to switch; saved right away.
+/// Four mini previews (title bar + logo on the window face). Click to switch; saved right away.
+/// The chosen theme's name is spelled out next to them.
 struct ThemePicker: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
         HStack(spacing: 4) {
-            Text("Theme").font(Theme.chromeFont).foregroundStyle(Theme.muted)
             ForEach(ThemeID.allCases, id: \.self) { id in
                 let p = Palette.of(id)
                 let on = model.board.settings.theme == id
@@ -426,15 +414,18 @@ struct ThemePicker: View {
                     VStack(spacing: 0) {
                         LinearGradient(colors: p.titleBar.count > 1 ? p.titleBar : [p.titleBar[0], p.titleBar[0]],
                                        startPoint: .leading, endPoint: .trailing).frame(height: 5)
-                        p.face.frame(height: 9)
+                        ZStack { p.face; PixelIcon(art: p.logo, scale: 1) }.frame(height: 13)
                     }
-                    .frame(width: 22)
+                    .frame(width: 24)
                     .overlay(Rectangle().stroke(on ? Theme.ink : Theme.shadow, lineWidth: on ? 2 : 1))
                 }
                 .buttonStyle(.plain)
                 .help(id.displayName)
                 .accessibilityLabel("Theme \(id.displayName)\(on ? ", selected" : "")")
             }
+            Text(model.board.settings.theme.displayName)
+                .font(Theme.chromeFont).foregroundStyle(Theme.muted).lineLimit(1)
+                .accessibilityHidden(true)
         }
     }
 }
@@ -453,20 +444,8 @@ struct StatusStrip: View {
             } else if let s = model.status {
                 Text(s).lineLimit(1)
                 Spacer(minLength: 0)
-            } else if Theme.palette.ledCounter {
-                // Minesweeper layout: quests finished, face, open quests.
-                LEDCounter(value: model.board.completedCount).accessibilityLabel("\(model.board.completedCount) quests finished")
-                Spacer(minLength: 0)
-                Text("☺").font(.system(size: 13))
-                    .frame(width: 18, height: 16).background(Theme.face).bevel()
-                    .accessibilityHidden(true)
-                Spacer(minLength: 0)
-                LEDCounter(value: model.board.quests.count)
-                    .accessibilityLabel("\(model.board.quests.count) of \(Board.maxQuests) quests")
             } else {
-                Text("XP \(model.board.completedCount * 100)")
-                Spacer(minLength: 0)
-                Text("\(model.board.quests.count)/\(Board.maxQuests) quests")
+                ThemedStatus(board: model.board)
             }
         }
         .font(Theme.chromeFont)
@@ -475,5 +454,51 @@ struct StatusStrip: View {
         .bevel(sunken: true)
         .padding([.horizontal, .bottom], 4)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The bottom strip in each theme's own language. Same two numbers everywhere: quests finished
+/// (as XP) and open quests out of 3.
+struct ThemedStatus: View {
+    let board: Board
+    private var xp: Int { board.completedCount * 100 }
+    private var open: Int { board.quests.count }
+
+    var body: some View {
+        let p = Theme.palette
+        switch p.status {
+        case .minesweeper:
+            // Quests finished, face, open quests. Board cleared after a win: shades on.
+            LEDCounter(value: board.completedCount).accessibilityLabel("\(board.completedCount) quests finished")
+            Spacer(minLength: 0)
+            PixelIcon(art: open == 0 && board.completedCount > 0 ? .cool : .smiley, scale: 1.2)
+                .frame(width: 18, height: 17).background(Theme.face).bevel()
+            Spacer(minLength: 0)
+            LEDCounter(value: open).accessibilityLabel("\(open) of \(Board.maxQuests) quests")
+        case .resources:
+            PixelIcon(art: .coin, scale: 1.5)
+            Text("\(xp)").accessibilityLabel("\(xp) XP")
+            Spacer(minLength: 0)
+            PixelIcon(art: .villager, scale: 1.5)
+            Text("\(open)/\(Board.maxQuests)").accessibilityLabel("\(open) of \(Board.maxQuests) quests")
+        case .hud:
+            PixelIcon(art: .medkit, scale: 1.5)
+            Text("\(xp) XP").foregroundStyle(p.accent)
+            Spacer(minLength: 0)
+            Text("OBJ \(open)/\(Board.maxQuests)").foregroundStyle(p.accent)
+                .accessibilityLabel("\(open) of \(Board.maxQuests) quests")
+        case .lcd:
+            HStack(spacing: 6) {
+                Text("TRK \(String(format: "%02d/%02d", open, Board.maxQuests))")
+                    .accessibilityLabel("\(open) of \(Board.maxQuests) quests")
+                Spacer(minLength: 0)
+                PixelIcon(art: .equalizer, scale: 1.2)
+                Text(String(format: "XP %04d", min(xp, 9999))).accessibilityLabel("\(xp) XP")
+            }
+            .font(.system(size: 11, weight: .bold, design: .monospaced))
+            .foregroundStyle(p.lcdText)
+            .padding(.horizontal, 4).padding(.vertical, 1)
+            .background(p.lcdBack)
+        }
     }
 }

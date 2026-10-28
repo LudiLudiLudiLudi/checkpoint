@@ -3,7 +3,7 @@ import Foundation
 // Finds the SideQuest95 panel by owner name, drags its title bar by (dx, dy). Prints before/after bounds.
 func panelBounds() -> CGRect? {
     let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as! [[String: Any]]
-    for w in list where (w[kCGWindowOwnerName as String] as? String) == "SideQuest 95" {
+    for w in list where (w[kCGWindowOwnerName as String] as? String) == "Checkpoint" {
         if let b = w[kCGWindowBounds as String] as? [String: CGFloat] {
             return CGRect(x: b["X"]!, y: b["Y"]!, width: b["Width"]!, height: b["Height"]!)
         }

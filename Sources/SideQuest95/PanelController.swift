@@ -3,7 +3,7 @@ import Combine
 import SwiftUI
 import SideQuestCore
 
-/// Borderless, non-activating panel: clicking it never activates SideQuest 95 or pulls
+/// Borderless, non-activating panel: clicking it never activates Checkpoint or pulls
 /// you out of the app you're working in. It only takes keyboard focus when you click a text field.
 final class QuestPanel: NSPanel {
     init() {
@@ -20,7 +20,7 @@ final class QuestPanel: NSPanel {
         animationBehavior = .none
         // Visible on every Space and allowed next to full-screen apps (macOS decides the rest).
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
-        setAccessibilityTitle("SideQuest 95")
+        setAccessibilityTitle("Checkpoint")
     }
 
     override var canBecomeKey: Bool { true }   // needed so text fields can take typing
@@ -49,6 +49,19 @@ final class QuestPanel: NSPanel {
     override func sendEvent(_ e: NSEvent) {
         if handleEditKey(e) { return }
         super.sendEvent(e)
+        tintCaret()
+    }
+
+    override func makeFirstResponder(_ r: NSResponder?) -> Bool {
+        defer { tintCaret() }
+        return super.makeFirstResponder(r)
+    }
+
+    /// The field editor's caret is black by default, invisible on the dark LAN theme.
+    private func tintCaret() {
+        guard let tv = firstResponder as? NSTextView else { return }
+        let ink = NSColor(Theme.ink)
+        if tv.insertionPointColor != ink { tv.insertionPointColor = ink }
     }
 }
 

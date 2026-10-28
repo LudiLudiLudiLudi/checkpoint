@@ -19,16 +19,36 @@ public enum ViewMode: String, Codable, CaseIterable {
 
 /// Look of the panel. Raw values are what's saved, so don't rename them.
 public enum ThemeID: String, Codable, CaseIterable {
-    case sidequest   // teal + purple 90s (the original look, default)
-    case win95       // classic gray Windows 95, Minesweeper-style counter
-    case quiet       // flat and calm, no gradients
+    case minesweeper   // classic gray 95 window, LED counters, flag/mine/smiley (default)
+    case rts           // late-90s strategy game: parchment, wood, gold resource bar
+    case lan           // early-2000s LAN party HUD: dark olive, green-yellow readouts
+    case y2k           // Y2K MP3 player skin: graphite, green LCD, tiny hardware buttons
 
     public var displayName: String {
         switch self {
-        case .sidequest: return "SideQuest 90s"
-        case .win95: return "Windows 95"
-        case .quiet: return "Quiet"
+        case .minesweeper: return "Minesweeper 95"
+        case .rts: return "Strategy 98"
+        case .lan: return "LAN Party HUD"
+        case .y2k: return "Y2K MP3 Player"
         }
+    }
+
+    /// Looks saved by older builds (SideQuest 95) map onto the new set, so an upgrade never
+    /// drops back to an error or loses the user's choice entirely.
+    public static func migrating(_ raw: String) -> ThemeID? {
+        if let t = ThemeID(rawValue: raw) { return t }
+        switch raw {
+        case "win95", "sidequest", "quiet": return .minesweeper
+        default: return nil
+        }
+    }
+
+    public init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        guard let t = ThemeID.migrating(raw) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Unknown theme \(raw)"))
+        }
+        self = t
     }
 }
 
@@ -48,7 +68,7 @@ public struct Settings: Codable, Equatable {
     public var alwaysOnTop = true
     public var positionLocked = false
     public var mode: ViewMode = .cards
-    public var theme: ThemeID = .sidequest
+    public var theme: ThemeID = .minesweeper
     /// Keyed by display ID (CGDirectDisplayID as string).
     public var positions: [String: SavedPosition] = [:]
     public var lastDisplay: String?
@@ -190,7 +210,7 @@ extension Board {
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         guard c.contains(.quests) || c.contains(.version) else {
-            throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "Not a SideQuest 95 save file"))
+            throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "Not a Checkpoint save file"))
         }
         self.init()
         version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 1

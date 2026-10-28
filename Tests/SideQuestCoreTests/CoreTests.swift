@@ -226,7 +226,7 @@ import Testing
     @Test func oldFileWithoutThemeGetsDefault() throws {
         let json = #"{"version":1,"quests":[{"id":"8D1B6A4E-1C2B-4F7E-9C1A-1D2E3F4A5B6C","title":"A","subgoal":""}],"settings":{"alwaysOnTop":false}}"#
         let b = try JSONDecoder().decode(Board.self, from: Data(json.utf8))
-        #expect(b.settings.theme == .sidequest)
+        #expect(b.settings.theme == .minesweeper)
         #expect(b.settings.alwaysOnTop == false)
         #expect(b.quests.count == 1)
     }
@@ -234,7 +234,7 @@ import Testing
     @Test func unknownThemeFallsBackWithoutLosingQuests() throws {
         let json = #"{"version":1,"quests":[{"id":"8D1B6A4E-1C2B-4F7E-9C1A-1D2E3F4A5B6C","title":"A","subgoal":"s"}],"settings":{"theme":"vaporwave3000","mode":"compact"}}"#
         let b = try JSONDecoder().decode(Board.self, from: Data(json.utf8))
-        #expect(b.settings.theme == .sidequest)
+        #expect(b.settings.theme == .minesweeper)
         #expect(b.settings.mode == .compact)
         #expect(b.quests.first?.subgoal == "s")
     }
@@ -251,6 +251,19 @@ import Testing
             #expect(result == .loaded)
             #expect(loaded.settings.theme == id)
             #expect(loaded.quests == b.quests)
+        }
+    }
+
+    @Test func oldThemeNamesMigrateWithoutLosingData() throws {
+        for (old, new) in [("win95", ThemeID.minesweeper), ("sidequest", .minesweeper), ("quiet", .minesweeper)] {
+            let json = #"{"version":1,"focusedID":"8D1B6A4E-1C2B-4F7E-9C1A-1D2E3F4A5B6C","completedCount":4,"quests":[{"id":"8D1B6A4E-1C2B-4F7E-9C1A-1D2E3F4A5B6C","title":"פרק 96","subgoal":"לסגור פתיח"}],"settings":{"theme":"\#(old)","mode":"compact","alwaysOnTop":false,"positionLocked":true,"lastDisplay":"1","positions":{"1":{"dx":12,"dyTop":40}}}}"#
+            let b = try JSONDecoder().decode(Board.self, from: Data(json.utf8))
+            #expect(b.settings.theme == new)
+            #expect(b.quests.first?.subgoal == "לסגור פתיח")
+            #expect(b.focusedID == b.quests.first?.id)
+            #expect(b.completedCount == 4)
+            #expect(b.settings.mode == .compact && !b.settings.alwaysOnTop && b.settings.positionLocked)
+            #expect(b.settings.positions["1"] == SavedPosition(dx: 12, dyTop: 40))
         }
     }
 }

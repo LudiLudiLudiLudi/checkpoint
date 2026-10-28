@@ -136,7 +136,7 @@ final class TypeTest {
         Scenario(name: "80-char cap holds, no crash", acts: [.click(0), .burst(String(repeating: "x", count: 90))], field: 0, want: String(repeating: "x", count: 80)),
     ]
 
-    var themeRestore: ThemeID = .sidequest
+    var themeRestore: ThemeID = .minesweeper
     func cycleTheme() {
         let all = ThemeID.allCases
         let i = all.firstIndex(of: model.board.settings.theme)!
@@ -264,7 +264,7 @@ final class TypeTest {
         model.editing = false
         var b = Board(); b.settings = model.board.settings
         b.settings.mode = .cards
-        b.settings.theme = .win95
+        b.settings.theme = .rts
         b.add(title: "Quest A", subgoal: "")
         b.add(title: "פרק 96", subgoal: "")
         model.board = b

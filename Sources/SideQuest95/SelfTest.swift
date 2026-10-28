@@ -150,7 +150,7 @@ final class SelfTest {
         model.board.settings.mode = .cards
         model.board.add(title: "פודקאסט: פרק 96", subgoal: "לסגור פתיח של 30 שניות")
         model.board.add(title: "Proposal deck for Acme", subgoal: "Slide 4: pricing table")
-        model.board.add(title: "SideQuest 95 feedback", subgoal: "")
+        model.board.add(title: "Checkpoint feedback", subgoal: "")
         if let second = model.board.quests.dropFirst().first { model.board.focus(second.id) }
         step(0.5) { [self] in
             snapshot("cards")

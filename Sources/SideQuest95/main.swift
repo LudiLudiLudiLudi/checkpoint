@@ -10,15 +10,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var sigterm: DispatchSourceSignal?
 
     func applicationDidFinishLaunching(_ n: Notification) {
+        // Headless modes: no menu bar item, no panel, never activates (see HeadlessCheck).
+        let args = CommandLine.arguments
+        if args.contains("--headless-check") { HeadlessCheck().run(); return }
+        if let i = args.firstIndex(of: "--make-icon"), i + 1 < args.count {
+            HeadlessCheck.makeIcon(into: URL(fileURLWithPath: args[i + 1]))
+            exit(0)
+        }
         let env = ProcessInfo.processInfo.environment
         let url = env["SQ95_STATE"].map { URL(fileURLWithPath: $0) } ?? Store.defaultURL()
         model = AppModel(store: Store(url: url))
         panel = PanelController(model: model)
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.button?.title = "SQ95"
-        statusItem.button?.font = .monospacedSystemFont(ofSize: 11, weight: .heavy)
-        statusItem.button?.setAccessibilityLabel("SideQuest 95")
+        statusItem.button?.image = MenuBarIcon.flag()
+        statusItem.button?.setAccessibilityLabel("Checkpoint")
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
@@ -71,7 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         themeItem.submenu = themes
         menu.addItem(themeItem)
         menu.addItem(.separator())
-        menu.addItem(item("Quit SideQuest 95", #selector(quit), key: "q"))
+        menu.addItem(item("Quit Checkpoint", #selector(quit), key: "q"))
     }
 
     private func item(_ title: String, _ action: Selector, on: Bool = false, key: String = "") -> NSMenuItem {
@@ -103,6 +109,7 @@ MainActor.assumeIsolated {
     let app = NSApplication.shared
     let delegate = AppDelegate()
     app.delegate = delegate
-    app.setActivationPolicy(.accessory)
+    let headless = CommandLine.arguments.contains { $0 == "--headless-check" || $0 == "--make-icon" }
+    app.setActivationPolicy(headless ? .prohibited : .accessory)
     app.run()
 }
