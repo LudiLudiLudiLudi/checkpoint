@@ -6,11 +6,19 @@ import SideQuestCore
 final class AppModel: ObservableObject {
     @Published var board: Board {
         didSet {
-            if board.settings.theme != oldValue.settings.theme { Theme.current = board.settings.theme }
+            if board.settings.theme != oldValue.settings.theme {
+                Theme.current = board.settings.theme
+                themeGroup = nil
+            }
             if board != oldValue { scheduleSave() }
         }
     }
-    @Published var editing = false
+    @Published var editing = false {
+        didSet { if !editing { themeGallery = false } }
+    }
+    /// Theme gallery open in edit mode, and which group it shows (nil = the current theme's group).
+    @Published var themeGallery = false
+    @Published var themeGroup: ThemeGroup?
     /// Short-lived message in the status strip (finish quips).
     @Published var status: String?
     /// Sticky notice, e.g. after recovering from a corrupt save file.

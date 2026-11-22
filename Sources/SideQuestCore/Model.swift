@@ -18,11 +18,36 @@ public enum ViewMode: String, Codable, CaseIterable {
 }
 
 /// Look of the panel. Raw values are what's saved, so don't rename them.
+/// The first four shipped in 0.2.0; the other twenty in 0.3.0. Names are evocative, not brand names.
 public enum ThemeID: String, Codable, CaseIterable {
+    // Desktop
     case minesweeper   // classic gray 95 window, LED counters, flag/mine/smiley (default)
     case rts           // late-90s strategy game: parchment, wood, gold resource bar
-    case lan           // early-2000s LAN party HUD: dark olive, green-yellow readouts
+    case win31         // 3.1-era program manager: white list, navy centered title, control-menu box
+    case platinum      // late-90s Mac platinum: pinstriped title, close box, radio marks, striped bar
+    case c64           // 8-bit home computer BASIC screen: blue on blue, reverse-video focus, READY.
+    case dos           // blue two-pane file manager: double lines, cyan bar, function-key strip
+    // Consoles & arcade
+    case handheld      // 4-shade green handheld LCD: dot grid, RPG arrow, HP bar
+    case nes8          // 8-bit adventure: black screen, white rounded text boxes, hearts, score
+    case arcade        // maze arcade cabinet: double neon-blue walls, pellets, 1UP score
+    case blocks        // falling-blocks puzzle: block border, LINES/LEVEL counters
+    case mega16        // 16-bit console: black and red, chrome title, italic SCORE/TIME HUD
+    case snes16        // pastel 16-bit console RPG: gray plastic, blue menu boxes, four color dots
+    // Gadgets
     case y2k           // Y2K MP3 player skin: graphite, green LCD, tiny hardware buttons
+    case walkman       // cassette player: charcoal body, sunset stripes, reels, tape counter
+    case nokia         // monochrome brick-phone LCD: signal bars, inverted menu row, Menu softkey
+    case calculator    // solar school calculator: solar cells, LCD, seven-segment display
+    case pocketpet     // pocket pet toy: pink egg shell, small LCD, pet sprite, hearts
+    case fieldguide    // red handheld encyclopedia: blue lens and LEDs, green screen, No.###
+    // Screens & net
+    case lan           // early-2000s LAN party HUD: dark olive, green-yellow readouts
+    case vhs           // VCR on-screen display: blue screen, PLAY, SP counter, scanlines
+    case teletext      // TV teletext page: black, P100 header, mosaic band, four colored keys
+    case messenger     // 2000s instant messenger buddy list: sky-blue, buddies, Online dot
+    case amp           // classic MP3 player skin: dark, gold pinstripes, green time, seek bar
+    case flash         // 2002 Flash intro site: dark gradient, sparkles, glossy pills, LOADING bar
 
     public var displayName: String {
         switch self {
@@ -30,6 +55,65 @@ public enum ThemeID: String, Codable, CaseIterable {
         case .rts: return "Strategy 98"
         case .lan: return "LAN Party HUD"
         case .y2k: return "Y2K MP3 Player"
+        case .win31: return "Program Manager 3.1"
+        case .platinum: return "Platinum 8"
+        case .c64: return "Basic 64"
+        case .dos: return "Blue Commander"
+        case .handheld: return "Pocket Green"
+        case .nes8: return "8-Bit Quest"
+        case .arcade: return "Maze Arcade"
+        case .blocks: return "Falling Blocks"
+        case .mega16: return "16-Bit Blast"
+        case .snes16: return "Pastel 16"
+        case .walkman: return "Cassette Walk"
+        case .nokia: return "Brick Phone"
+        case .calculator: return "Solar Calculator"
+        case .pocketpet: return "Pocket Pet"
+        case .fieldguide: return "Field Guide"
+        case .vhs: return "VHS Play"
+        case .teletext: return "Teletext P100"
+        case .messenger: return "Buddy List"
+        case .amp: return "Amp Skin"
+        case .flash: return "Flash Intro 2002"
+        }
+    }
+
+    /// One-line description of the original each theme is built against (shown as the picker tooltip).
+    public var reference: String {
+        switch self {
+        case .minesweeper: return "Windows 95 Minesweeper: #C0C0C0 face, 2px bevels, navy title, red LED counters around a smiley."
+        case .rts: return "Late-90s RTS menus: parchment body, carved wood title, gold lettering, resource bar."
+        case .lan: return "Early-2000s shooter HUD: dark olive glass, green-yellow monospaced readouts, thin lines."
+        case .y2k: return "Y2K MP3 player: brushed silver, graphite strip, green LCD track display, still equalizer."
+        case .win31: return "Windows 3.1 Program Manager: white client area, navy centered title, control-menu box, gray sizing frame, navy listbox selection."
+        case .platinum: return "Mac OS 8 Platinum: light gray, pinstriped title with centered name, close box, radio buttons, striped blue progress bar."
+        case .c64: return "Commodore 64 boot screen: dark blue screen inside a light blue border, uppercase blocky text, reverse-video cursor, READY."
+        case .dos: return "Norton Commander on DOS: #0000AA blue, double-line cyan boxes, cyan selection bar, numbered function-key strip."
+        case .handheld: return "Original Game Boy screen: four greens (#0F380F to #9BBC0F), LCD dot grid, RPG menu arrow and HP bar."
+        case .nes8: return "NES-era adventure: black screen, white rounded double-line text boxes, red heart row, six-digit score."
+        case .arcade: return "Early-80s maze cabinet: black field, double neon-blue rounded walls, pellets, red 1UP and white score."
+        case .blocks: return "Game Boy/NES-era falling-blocks puzzle: dark well, beveled colored blocks, LINES and LEVEL counters."
+        case .mega16: return "Mega Drive-era 16-bit: black and red, chrome gradient title, bold italic yellow SCORE / TIME labels."
+        case .snes16: return "Super Nintendo-era RPG: gray console plastic, lavender buttons, blue gradient menu boxes with white rounded border."
+        case .walkman: return "80s/90s cassette Walkman: charcoal body, orange-yellow sunset stripes, tape reels, mechanical counter."
+        case .nokia: return "Nokia 3310-style LCD: green-gray backlight, dark pixels, signal bars, inverted menu row, Menu softkey."
+        case .calculator: return "Solar school calculator: dark plastic, four solar cells, gray LCD, seven-segment digits with faint unlit segments."
+        case .pocketpet: return "Tamagotchi-style egg toy: pastel pink shell, small gray LCD, original pixel pet, heart meter, three round buttons."
+        case .fieldguide: return "Pokédex-style red handheld (original design): big blue lens, three LEDs, green screen, entry numbers."
+        case .vhs: return "VCR on-screen display: bright blue screen, white blocky PLAY / SP, tape counter, faint scanlines."
+        case .teletext: return "TV teletext page (Ch.1 style): black page, P100 header, yellow title, mosaic graphics, red/green/yellow/cyan keys."
+        case .messenger: return "MSN/ICQ-era buddy list: sky-blue gradient title, rounded window, green online buddies, grouped list."
+        case .amp: return "Winamp 2-era player skin: dark charcoal, gold pinstripe title, green time digits, kbps readout, seek bar."
+        case .flash: return "2002 Flash intro site: dark gradient, sparkles, tiny pixel lettering, glossy orange pills, LOADING bar, skip intro."
+        }
+    }
+
+    public var group: ThemeGroup {
+        switch self {
+        case .minesweeper, .rts, .win31, .platinum, .c64, .dos: return .desktop
+        case .handheld, .nes8, .arcade, .blocks, .mega16, .snes16: return .consoles
+        case .y2k, .walkman, .nokia, .calculator, .pocketpet, .fieldguide: return .gadgets
+        case .lan, .vhs, .teletext, .messenger, .amp, .flash: return .screens
         }
     }
 
@@ -64,6 +148,22 @@ public struct SavedPosition: Codable, Equatable {
     }
 }
 
+/// Picker groups, so 24 themes stay findable.
+public enum ThemeGroup: String, CaseIterable {
+    case desktop, consoles, gadgets, screens
+
+    public var displayName: String {
+        switch self {
+        case .desktop: return "Desktop"
+        case .consoles: return "Consoles"
+        case .gadgets: return "Gadgets"
+        case .screens: return "Screens & Net"
+        }
+    }
+
+    public var themes: [ThemeID] { ThemeID.allCases.filter { $0.group == self } }
+}
+
 public struct Settings: Codable, Equatable {
     public var alwaysOnTop = true
     public var positionLocked = false
@@ -90,6 +190,12 @@ public struct Board: Codable, Equatable {
     public init() {}
 
     public var focused: Quest? { quests.first { $0.id == focusedID } }
+
+    /// XP bars in the themes: every 5 finished quests is a level. Purely cosmetic.
+    public static let questsPerLevel = 5
+    public var xp: Int { completedCount * 100 }
+    public var level: Int { completedCount / Board.questsPerLevel + 1 }
+    public var levelProgress: Double { Double(completedCount % Board.questsPerLevel) / Double(Board.questsPerLevel) }
     public var canAdd: Bool { quests.count < Board.maxQuests }
 
     public static func clean(_ s: String) -> String {

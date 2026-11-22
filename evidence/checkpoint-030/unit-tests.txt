@@ -1,0 +1,77 @@
+Building for debugging...
+[0/4] Write swift-version--1AB21518FC5DEDBE.txt
+Build complete! (0.10s)
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite ThemeTests started.
+◇ Suite StoreTests started.
+◇ Suite ThemeCatalogTests started.
+◇ Suite GeometryTests started.
+◇ Suite BoardTests started.
+◇ Test oldThemeNamesMigrateWithoutLosingData() started.
+◇ Test themeRoundTripsThroughStore() started.
+◇ Test foreignJSONIsTreatedAsCorrupt() started.
+◇ Test oldFileWithoutThemeGetsDefault() started.
+◇ Test secondCorruptionGetsItsOwnBackup() started.
+◇ Test unknownThemeFallsBackWithoutLosingQuests() started.
+◇ Test savedNamesOfTheFirstFourNeverChange() started.
+◇ Test newThemeChoiceSurvivesSaveWithQuestsFocusAndPosition() started.
+◇ Test twentyFourThemesInFourGroupsOfSix() started.
+◇ Test partialFileLoadsWithDefaults() started.
+◇ Test fileFromANewerBuildWithAnUnknownThemeKeepsEverythingElse() started.
+◇ Test roundTrip() started.
+◇ Test snapNearEdgeOnly() started.
+◇ Test levelMath() started.
+◇ Test savedPositionSurvivesResolutionChange() started.
+◇ Test lostPanelDetectedAfterDisplayRemoved() started.
+◇ Test saveIsAtomicNoTempLeftovers() started.
+◇ Test unreadableFileIsReportedNotTreatedAsFresh() started.
+◇ Test clampShrinksOversizedPanel() started.
+◇ Test resizeKeepsTopLeft() started.
+◇ Test corruptFileIsMovedAsideNotDeleted() started.
+◇ Test clampKeepsInsideVisibleFrame() started.
+◇ Test defaultIsTopRight() started.
+◇ Test normalizeRepairsBadData() started.
+◇ Test editTrimsAndKeepsTitleOnEmpty() started.
+◇ Test removeDoesNotCount() started.
+◇ Test rtlDetection() started.
+◇ Test addCapsAtThreeAndRejectsEmpty() started.
+◇ Test reorderAndFocus() started.
+◇ Test finishMovesFocusAndCounts() started.
+✔ Test oldFileWithoutThemeGetsDefault() passed after 0.003 seconds.
+✔ Test savedNamesOfTheFirstFourNeverChange() passed after 0.003 seconds.
+✔ Test unknownThemeFallsBackWithoutLosingQuests() passed after 0.003 seconds.
+✔ Test fileFromANewerBuildWithAnUnknownThemeKeepsEverythingElse() passed after 0.003 seconds.
+✔ Test twentyFourThemesInFourGroupsOfSix() passed after 0.003 seconds.
+✔ Test oldThemeNamesMigrateWithoutLosingData() passed after 0.003 seconds.
+✔ Test snapNearEdgeOnly() passed after 0.003 seconds.
+✔ Test levelMath() passed after 0.003 seconds.
+✔ Test savedPositionSurvivesResolutionChange() passed after 0.003 seconds.
+✔ Test lostPanelDetectedAfterDisplayRemoved() passed after 0.003 seconds.
+✔ Test partialFileLoadsWithDefaults() passed after 0.003 seconds.
+✔ Test newThemeChoiceSurvivesSaveWithQuestsFocusAndPosition() passed after 0.004 seconds.
+✔ Test clampShrinksOversizedPanel() passed after 0.003 seconds.
+✔ Test roundTrip() passed after 0.004 seconds.
+✔ Test resizeKeepsTopLeft() passed after 0.004 seconds.
+✔ Test clampKeepsInsideVisibleFrame() passed after 0.004 seconds.
+✔ Test defaultIsTopRight() passed after 0.004 seconds.
+✔ Test editTrimsAndKeepsTitleOnEmpty() passed after 0.003 seconds.
+✔ Test removeDoesNotCount() passed after 0.003 seconds.
+✔ Test rtlDetection() passed after 0.003 seconds.
+✔ Test addCapsAtThreeAndRejectsEmpty() passed after 0.001 seconds.
+✔ Test normalizeRepairsBadData() passed after 0.003 seconds.
+✔ Test finishMovesFocusAndCounts() passed after 0.001 seconds.
+✔ Suite ThemeCatalogTests passed after 0.004 seconds.
+✔ Suite GeometryTests passed after 0.004 seconds.
+✔ Test reorderAndFocus() passed after 0.001 seconds.
+✔ Suite BoardTests passed after 0.004 seconds.
+✔ Test foreignJSONIsTreatedAsCorrupt() passed after 0.005 seconds.
+✔ Test corruptFileIsMovedAsideNotDeleted() passed after 0.005 seconds.
+✔ Test secondCorruptionGetsItsOwnBackup() passed after 0.006 seconds.
+✔ Test unreadableFileIsReportedNotTreatedAsFresh() passed after 0.007 seconds.
+✔ Test saveIsAtomicNoTempLeftovers() passed after 0.010 seconds.
+✔ Suite StoreTests passed after 0.010 seconds.
+✔ Test themeRoundTripsThroughStore() passed after 0.012 seconds.
+✔ Suite ThemeTests passed after 0.012 seconds.
+✔ Test run with 30 tests in 5 suites passed after 0.012 seconds.

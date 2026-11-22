@@ -65,3 +65,17 @@ CP_OUT=$PWD/evidence/checkpoint/themes build/next/Checkpoint.app/Contents/MacOS/
   Limits: synthetic key events straight to the window. It does not cover a physical Hebrew keyboard,
   layout switching, marked text, caret/selection or a real key window. That still needs one manual try.
 - Updating: quit the running copy from the menu bar, then `open build/next/Checkpoint.app`.
+
+## Checkpoint 0.3.0 (2026-10-28)
+
+- **24 themes** (the 4 from 0.2.0 unchanged, pixel-identical in cards/compact snapshots, plus 20 new). Each new theme
+  is built against a written reference (`ThemeID.reference`, shown as the tooltip) and changes the frame, title bar,
+  buttons, focus style, pixel icons and the status/XP strip, not just colors. Names and art are original, drawn in code
+  (`Themes20.swift`, `Retro.swift`: 5x7 pixel font, seven-segment digits, bars). Tahoma/Verdana are macOS system fonts.
+- Groups: Desktop · Consoles · Gadgets · Screens & Net (6 each).
+- **Picker**: edit mode (⌘E) > theme button at the bottom > group tabs + grid of live mini previews. Also menu bar >
+  Theme (grouped). The choice saves right away; quests, sub-goals, focus and position are untouched.
+- XP bars: every 5 finished quests is a level (`Board.level`, `levelProgress`). Cosmetic only.
+- Quest text always uses proportional fonts: a monospaced fallback spreads Hebrew letters apart.
+- Headless check now also judges every new theme (loads, all fields, valid art, WCAG contrast pairs), the caret on
+  selection bars, and renders a `picker` snapshot per theme. Contact sheets: `evidence/checkpoint-030/`.

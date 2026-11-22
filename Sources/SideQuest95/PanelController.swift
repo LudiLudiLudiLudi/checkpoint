@@ -57,11 +57,16 @@ final class QuestPanel: NSPanel {
         return super.makeFirstResponder(r)
     }
 
-    /// The field editor's caret is black by default, invisible on the dark LAN theme.
+    /// The field editor's caret is black by default, invisible on dark themes. It follows the
+    /// field's own text color, so it also shows on selection bars with inverted colors.
     private func tintCaret() {
         guard let tv = firstResponder as? NSTextView else { return }
-        let ink = NSColor(Theme.ink)
+        let ink = QuestPanel.caretColor(for: tv)
         if tv.insertionPointColor != ink { tv.insertionPointColor = ink }
+    }
+
+    static func caretColor(for tv: NSTextView) -> NSColor {
+        (tv.typingAttributes[.foregroundColor] as? NSColor) ?? NSColor(Theme.ink)
     }
 }
 

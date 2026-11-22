@@ -267,3 +267,56 @@ import Testing
         }
     }
 }
+
+@Suite struct ThemeCatalogTests {
+    @Test func twentyFourThemesInFourGroupsOfSix() {
+        #expect(ThemeID.allCases.count == 24)
+        for g in ThemeGroup.allCases { #expect(g.themes.count == 6, "\(g) has \(g.themes.count)") }
+        #expect(Set(ThemeID.allCases.map(\.rawValue)).count == 24)
+        #expect(Set(ThemeID.allCases.map(\.displayName)).count == 24)
+        #expect(ThemeID.allCases.allSatisfy { !$0.displayName.isEmpty && $0.reference.count >= 40 })
+    }
+
+    @Test func savedNamesOfTheFirstFourNeverChange() {
+        #expect(ThemeID.allCases.first == .minesweeper)
+        for raw in ["minesweeper", "rts", "lan", "y2k"] { #expect(ThemeID(rawValue: raw) != nil) }
+        #expect(Settings().theme == .minesweeper)
+    }
+
+    @Test func newThemeChoiceSurvivesSaveWithQuestsFocusAndPosition() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = Store(url: dir.appendingPathComponent("state.json"))
+        var b = Board()
+        let q = b.add(title: "פרק 96", subgoal: "לסגור פתיח")!
+        b.add(title: "Deck", subgoal: "slide 4")
+        b.focus(b.quests[1].id)
+        b.completedCount = 7
+        b.settings.theme = .teletext
+        b.settings.positions["2"] = SavedPosition(dx: 30, dyTop: 12)
+        b.settings.lastDisplay = "2"
+        try store.save(b)
+        let (loaded, result) = store.load()
+        #expect(result == .loaded)
+        #expect(loaded == b)
+        #expect(loaded.quests.first?.id == q.id)
+    }
+
+    @Test func fileFromANewerBuildWithAnUnknownThemeKeepsEverythingElse() throws {
+        let json = #"{"version":1,"focusedID":"8D1B6A4E-1C2B-4F7E-9C1A-1D2E3F4A5B6C","completedCount":9,"quests":[{"id":"8D1B6A4E-1C2B-4F7E-9C1A-1D2E3F4A5B6C","title":"A","subgoal":"s"}],"settings":{"theme":"vectrex","mode":"compact","positions":{"1":{"dx":1,"dyTop":2}}}}"#
+        let b = try JSONDecoder().decode(Board.self, from: Data(json.utf8))
+        #expect(b.settings.theme == .minesweeper)
+        #expect(b.completedCount == 9 && b.focusedID == b.quests.first?.id)
+        #expect(b.settings.positions["1"] == SavedPosition(dx: 1, dyTop: 2))
+    }
+
+    @Test func levelMath() {
+        var b = Board()
+        #expect(b.level == 1 && b.levelProgress == 0 && b.xp == 0)
+        b.completedCount = 4
+        #expect(b.level == 1 && b.levelProgress == 0.8 && b.xp == 400)
+        b.completedCount = 5
+        #expect(b.level == 2 && b.levelProgress == 0)
+        b.completedCount = 12
+        #expect(b.level == 3 && abs(b.levelProgress - 0.4) < 1e-9)
+    }
+}

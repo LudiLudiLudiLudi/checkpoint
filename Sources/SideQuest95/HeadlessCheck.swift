@@ -87,7 +87,9 @@ final class HeadlessCheck {
         setvbuf(stdout, nil, _IOLBF, 0)
         Task { @MainActor in
             print("INFO  isolation: activationPolicy=prohibited, window visible=\(window.isVisible), NSApp.isActive=\(NSApp.isActive)")
+            themeIntegrity()
             for id in ThemeID.allCases { await snapshots(id) }
+            await caretOnSelection()
 
             print("INFO  typing regression, fix ON")
             TypingFix.freezeAlignment = true
@@ -134,10 +136,11 @@ final class HeadlessCheck {
     func snapshots(_ id: ThemeID) async {
         let shots: [(String, ViewMode, Bool, Bool)] = [
             ("cards", .cards, false, false), ("compact", .compact, false, false),
-            ("compact-hebrew", .compact, false, true), ("edit", .cards, true, false),
+            ("compact-hebrew", .compact, false, true), ("edit", .cards, true, false), ("picker", .cards, true, false),
         ]
         for (name, mode, editing, he) in shots {
             fixture(id, mode: mode, editing: editing, hebrewFocus: he)
+            model.themeGallery = name == "picker"
             await pause(0.1)
             layout()
             guard let out, let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { continue }
@@ -146,6 +149,96 @@ final class HeadlessCheck {
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             try? rep.representation(using: .png, properties: [:])?.write(to: dir.appendingPathComponent("\(name).png"))
             print("INFO  snapshot \(id.rawValue)/\(name).png \(Int(host.bounds.width))x\(Int(host.bounds.height))pt")
+            if name == "cards" {
+                check("[\(id.rawValue)] renders at a sane size", host.bounds.width >= 280 && host.bounds.width <= 360 && host.bounds.height > 80,
+                      "\(Int(host.bounds.width))x\(Int(host.bounds.height))pt")
+            }
+        }
+        model.themeGallery = false
+    }
+
+    // MARK: theme integrity + contrast
+
+    static func luminance(_ c: Color, over bg: Color? = nil) -> Double {
+        guard var n = NSColor(c).usingColorSpace(.sRGB) else { return 0 }
+        if n.alphaComponent < 1, let bg, let b = NSColor(bg).usingColorSpace(.sRGB) {
+            let a = n.alphaComponent
+            n = NSColor(srgbRed: n.redComponent * a + b.redComponent * (1 - a), green: n.greenComponent * a + b.greenComponent * (1 - a),
+                        blue: n.blueComponent * a + b.blueComponent * (1 - a), alpha: 1)
+        }
+        func ch(_ v: CGFloat) -> Double { let v = Double(v); return v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+        return 0.2126 * ch(n.redComponent) + 0.7152 * ch(n.greenComponent) + 0.0722 * ch(n.blueComponent)
+    }
+
+    static func contrast(_ a: Color, _ b: Color, base: Color) -> Double {
+        let la = luminance(a, over: base), lb = luminance(b, over: base)
+        return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+    }
+
+    /// Every theme loads, has a title, a reference line, valid pixel art, and readable text pairs
+    /// (WCAG: 4.5 for text, 3 for secondary text and large pixel titles). The four 0.2.0 themes
+    /// are reported but not judged: they are unchanged in this build.
+    func themeIntegrity() {
+        let classic: Set<ThemeID> = [.minesweeper, .rts, .lan, .y2k]
+        for id in ThemeID.allCases {
+            let p = Palette.of(id)
+            var problems: [String] = []
+            if p.title.isEmpty { problems.append("no title") }
+            if id.reference.count < 40 { problems.append("reference too short") }
+            if p.pixelTitle && PixelFont.width(p.title) * 2 > 170 { problems.append("pixel title too wide") }
+            for (name, art) in [("logo", p.logo), ("focus", p.focusMark), ("idle", p.idleMark)] {
+                if name != "logo" && art.height == 0 { problems.append("\(name) mark empty") }
+                for row in art.rows { for ch in row where ch != "." && art.colors[ch] == nil { problems.append("\(name) art: no color for \(ch)") } }
+            }
+            let card = p.card, face = p.face
+            var pairs: [(String, Color, Color, Double)] = [
+                ("ink/card", p.ink, card, 4.5),
+                ("faceInk/face", p.textOnFace, face, 4.5),
+                ("muted/card", p.muted, card, 3),
+                ("title", p.titleText, p.titleChip ?? p.titleBar[0], p.pixelTitle ? 3 : 4.5),
+                ("button", p.buttonInk ?? p.ink, p.buttonFace ?? face, 4.5),
+                ("button on", p.activeInk ?? p.buttonInk ?? p.ink, p.activeFace ?? p.buttonFace ?? card, 4.5),
+            ]
+            if p.focus != .box { pairs += [("ink/face", p.ink, face, 4.5), ("muted/face", p.muted, face, 3)] }
+            if p.focus == .invert { pairs.append(("selection", p.selectionInk, p.selection, 4.5)) }
+            if let f = p.statusFill { pairs.append(("status", p.ink, f, 4.5)) }
+            var ratios: [String] = []
+            for (name, fg, bg, need) in pairs {
+                let r = HeadlessCheck.contrast(fg, bg, base: face)
+                ratios.append("\(name) \(String(format: "%.1f", r))")
+                if r < need { problems.append("\(name) contrast \(String(format: "%.2f", r)) < \(need)") }
+            }
+            if classic.contains(id) {
+                print("INFO  [\(id.rawValue)] 0.2.0 theme, not judged: \(problems.isEmpty ? "ok" : problems.joined(separator: "; "))")
+            } else {
+                check("[\(id.rawValue)] loads, all fields, contrast", problems.isEmpty,
+                      problems.isEmpty ? ratios.joined(separator: ", ") : problems.joined(separator: "; "))
+            }
+        }
+    }
+
+    /// Typing on a selection bar (inverted colors): the caret must take the field's text color,
+    /// not the theme ink, or it vanishes (C64, DOS, Nokia, VHS...).
+    func caretOnSelection() async {
+        for id in ThemeID.allCases where Palette.of(id).focus == .invert {
+            var b = Board()
+            b.add(title: "Deck", subgoal: "")
+            b.settings.theme = id
+            model.board = b
+            model.editing = false
+            await pause(0.1)
+            layout()
+            guard let f = fields().first else { check("[\(id.rawValue)] caret on selection", false, "no field"); continue }
+            window.makeFirstResponder(f)
+            await pause(0.05)
+            key("a")
+            await pause(0.05)
+            guard let tv = f.currentEditor() as? NSTextView else { check("[\(id.rawValue)] caret on selection", false, "no editor"); continue }
+            let p = Palette.of(id)
+            let caret = Color(nsColor: QuestPanel.caretColor(for: tv))
+            let r = HeadlessCheck.contrast(caret, p.selection, base: p.face)
+            window.makeFirstResponder(nil)
+            check("[\(id.rawValue)] caret visible on selection bar", r >= 3, "caret/selection contrast \(String(format: "%.1f", r))")
         }
     }
 

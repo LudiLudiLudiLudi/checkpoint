@@ -68,10 +68,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(item("Compact Mode", #selector(toggleCompact), on: s.mode == .compact))
         menu.addItem(item("Bring Panel Here", #selector(bringHere)))
         let themes = NSMenu()
-        for id in ThemeID.allCases {
-            let i = item(id.displayName, #selector(pickTheme(_:)), on: s.theme == id)
-            i.representedObject = id.rawValue
-            themes.addItem(i)
+        for g in ThemeGroup.allCases {
+            if g != ThemeGroup.allCases.first { themes.addItem(.separator()) }
+            let header = NSMenuItem(title: g.displayName, action: nil, keyEquivalent: "")
+            header.isEnabled = false
+            themes.addItem(header)
+            for id in g.themes {
+                let i = item(id.displayName, #selector(pickTheme(_:)), on: s.theme == id)
+                i.representedObject = id.rawValue
+                i.toolTip = id.reference
+                themes.addItem(i)
+            }
         }
         let themeItem = NSMenuItem(title: "Theme", action: nil, keyEquivalent: "")
         themeItem.submenu = themes

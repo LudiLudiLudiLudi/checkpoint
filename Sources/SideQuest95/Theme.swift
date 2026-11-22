@@ -2,7 +2,30 @@ import SwiftUI
 import SideQuestCore
 
 /// How the bottom strip reads in each theme.
-enum StatusStyle { case minesweeper, resources, hud, lcd }
+enum StatusStyle {
+    case minesweeper, resources, hud, lcd
+    case segmentBar, platinumBar, basic, fkeys
+    case hpBar, hearts, arcade, tetris, sega, rpg
+    case tape, nokia, calc, pet, dex
+    case vhs, fastext, messenger, amp, loading
+}
+
+/// Outline of the window, cards, fields and status strip.
+enum FrameStyle: Equatable {
+    case bevel                 // 95-style 3D bevel (or a 1px line when `bevels` is off)
+    case outline(CGFloat)      // flat line of this width
+    case rounded(CGFloat)      // rounded corners with this radius
+    case double(CGFloat)       // two parallel lines (DOS boxes, arcade maze walls), with this radius
+}
+
+enum ButtonShape { case bevel, rounded, pill, flat, bracket }
+enum TitleLayout { case left, centered, pinstripes }
+/// How the quest you're on is shown: sunken card with a side bar, a selection bar (inverted
+/// colors), or every quest in its own box with the current one outlined in the accent color.
+enum FocusStyle { case sunken, invert, box }
+enum Backdrop { case none, scanlines, dotGrid, sparkles }
+enum Decor { case none, controlMenu, closeBox, signal, leds, solar, teletext, abxy }
+enum Band { case none, blocks, stripes([Color]), mosaic }
 
 /// One look of the panel. Views read the active one through `Theme`.
 /// Each theme is its own small world (frame, title bar, icons, status strip), not a recolor.
@@ -30,6 +53,58 @@ struct Palette {
     var lcdBack = Color.black
     var lcdText = Color(red: 1, green: 0.1, blue: 0.1)
     var bevels = true
+
+    // 0.3.0 style knobs. Defaults keep the original four themes exactly as they were.
+    var frame = FrameStyle.bevel
+    var buttons = ButtonShape.bevel
+    var titleLayout = TitleLayout.left
+    /// Title drawn in the built-in 5x7 pixel font instead of `titleFont`.
+    var pixelTitle = false
+    var focus = FocusStyle.sunken
+    var selection = Color.clear      // selection bar (FocusStyle.invert)
+    var selectionInk = Color.clear
+    var backdrop = Backdrop.none
+    var pattern = Color.clear        // scanlines, dot grid, pinstripes, sparkles
+    var decor = Decor.none
+    var trailingDecor = Decor.none
+    var band = Band.none
+    /// Text that sits straight on the window body when it differs from text on cards.
+    var faceInk: Color?
+    var buttonFace: Color?
+    var buttonInk: Color?
+    var activeFace: Color?           // pressed/on buttons (pin on, lock on, editing)
+    var activeInk: Color?
+    /// Thick outer frame around the whole panel (C64 border, phone or toy shell), and its corner radius.
+    var outer: Color?
+    var outerWidth: CGFloat = 0
+    var outerRadius: CGFloat = 0
+    var statusFill: Color?
+    /// Small header above the cards, e.g. a buddy-list group. `%d` = open quests.
+    var listHeader: String?
+    /// Pixel title used when the full one doesn't fit (compact mode).
+    var shortTitle = "CP"
+    /// Box behind the title text (DOS panel header); also the base color under pinstripes.
+    var titleChip: Color?
+    /// Second color of the sparkles backdrop gradient.
+    var gradientEnd: Color?
+
+    var textOnFace: Color { faceInk ?? ink }
+    var radius: CGFloat {
+        switch frame {
+        case .rounded(let r), .double(let r): return r
+        default: return 0
+        }
+    }
+    func cardFill(focused: Bool) -> Color {
+        switch focus {
+        case .sunken: return focused ? card : face
+        case .invert: return focused ? selection : .clear
+        case .box: return card
+        }
+    }
+    func cardInk(focused: Bool) -> Color { focus == .invert && focused ? selectionInk : ink }
+    func cardMuted(focused: Bool) -> Color { focus == .invert && focused ? selectionInk.opacity(0.85) : muted }
+    func cardArrow(focused: Bool) -> Color { focus == .invert && focused ? selectionInk : accent2 }
 
     /// Classic Windows 95 Minesweeper: #C0C0C0 face, 2px white/gray/black bevels, navy title bar,
     /// red LED counters around a smiley, flag on the quest you're on, unrevealed tiles for the rest.
@@ -126,6 +201,26 @@ struct Palette {
         case .rts: return .rts
         case .lan: return .lan
         case .y2k: return .y2k
+        case .win31: return .win31
+        case .platinum: return .platinum
+        case .c64: return .c64
+        case .dos: return .dos
+        case .handheld: return .handheld
+        case .nes8: return .nes8
+        case .arcade: return .arcade
+        case .blocks: return .blocks
+        case .mega16: return .mega16
+        case .snes16: return .snes16
+        case .walkman: return .walkman
+        case .nokia: return .nokia
+        case .calculator: return .calculator
+        case .pocketpet: return .pocketpet
+        case .fieldguide: return .fieldguide
+        case .vhs: return .vhs
+        case .teletext: return .teletext
+        case .messenger: return .messenger
+        case .amp: return .amp
+        case .flash: return .flash
         }
     }
 }
@@ -430,19 +525,83 @@ extension View {
     }
 }
 
-/// Small square 95-style button.
+/// Title bar and card buttons, shaped per theme.
 struct ChromeButtonStyle: ButtonStyle {
     var active = false
     var theme = Theme.current
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(Theme.chromeFont)
-            .foregroundStyle(Theme.ink)
+        let p = Theme.palette
+        let on = configuration.isPressed || active
+        let face = on ? (p.activeFace ?? p.buttonFace ?? p.card) : (p.buttonFace ?? p.face)
+        let ink = on ? (p.activeInk ?? p.buttonInk ?? p.ink) : (p.buttonInk ?? p.ink)
+        let label = configuration.label.font(Theme.chromeFont).foregroundStyle(ink)
             .frame(minWidth: 16, minHeight: 14)
-            .padding(.horizontal, 2)
-            .background(active ? Theme.card : Theme.face)
-            .bevel(sunken: configuration.isPressed || active)
-            .contentShape(Rectangle())
+        switch p.buttons {
+        case .bevel:
+            // Exactly the 0.2.0 look: face (card when on) inside a bevel.
+            configuration.label
+                .font(Theme.chromeFont)
+                .foregroundStyle(p.buttonInk ?? Theme.ink)
+                .frame(minWidth: 16, minHeight: 14)
+                .padding(.horizontal, 2)
+                .background(active ? (p.activeFace ?? Theme.card) : (p.buttonFace ?? Theme.face))
+                .bevel(sunken: configuration.isPressed || active)
+                .contentShape(Rectangle())
+        case .rounded:
+            label.padding(.horizontal, 3)
+                .background(RoundedRectangle(cornerRadius: 3, style: .continuous).fill(face))
+                .overlay(RoundedRectangle(cornerRadius: 3, style: .continuous).strokeBorder(p.dark ?? p.shadow, lineWidth: 1))
+                .contentShape(Rectangle())
+        case .pill:
+            label.padding(.horizontal, 4)
+                .background(
+                    Capsule().fill(face)
+                        .overlay(Capsule().fill(LinearGradient(colors: [.white.opacity(on ? 0.1 : 0.45), .white.opacity(0)],
+                                                               startPoint: .top, endPoint: .center)))
+                )
+                .overlay(Capsule().strokeBorder(p.dark ?? p.shadow, lineWidth: 1))
+                .contentShape(Capsule())
+        case .flat:
+            label.padding(.horizontal, 3).background(face).contentShape(Rectangle())
+        case .bracket:
+            HStack(spacing: 0) { Text("["); configuration.label; Text("]") }
+                .font(Theme.chromeFont).foregroundStyle(ink)
+                .frame(minHeight: 14)
+                .background(on ? face : .clear)
+                .contentShape(Rectangle())
+        }
+    }
+}
+
+/// Card, field and strip outline in the theme's own frame style.
+struct Box: ViewModifier {
+    var fill: Color
+    var sunken = false
+    var emphasized = false
+    var theme = Theme.current
+    @ViewBuilder func body(content: Content) -> some View {
+        let p = Theme.palette
+        let line = emphasized ? p.accent : p.shadow
+        switch p.frame {
+        case .bevel:
+            content.background(fill).bevel(sunken: sunken)
+        case .outline(let w):
+            content.background(fill).overlay(Rectangle().strokeBorder(line, lineWidth: emphasized ? w + 1 : w))
+        case .rounded(let r):
+            let shape = RoundedRectangle(cornerRadius: r, style: .continuous)
+            content.background(fill, in: shape).overlay(shape.strokeBorder(line, lineWidth: emphasized ? 2 : 1.5))
+        case .double(let r):
+            content.padding(3)
+                .background(fill, in: RoundedRectangle(cornerRadius: r))
+                .overlay(RoundedRectangle(cornerRadius: r).strokeBorder(line, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: max(r - 3, 0)).strokeBorder(line, lineWidth: 1).padding(3))
+        }
+    }
+}
+
+extension View {
+    func box(_ fill: Color, sunken: Bool = false, emphasized: Bool = false) -> some View {
+        modifier(Box(fill: fill, sunken: sunken, emphasized: emphasized))
     }
 }
 

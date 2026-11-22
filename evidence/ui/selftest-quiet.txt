@@ -19,15 +19,15 @@ PASS  [SIMULATED] display change: system move not saved
 PASS  [SIMULATED] display change: back to user's spot  — (800.0, 460.0) vs (800.0, 460.0)
 PASS  edit from menu: panel takes keyboard, frontmost app unchanged  — key=true frontmost com.anthropic.claudefordesktop -> com.anthropic.claudefordesktop NSApp.isActive=true
 PASS  after Done: panel gives keyboard back, frontmost app unchanged  — com.anthropic.claudefordesktop -> com.anthropic.claudefordesktop
-INFO  snapshot cards.png 320x203pt @2.0x window=118428
-INFO  snapshot compact.png 280x87pt @2.0x window=118428
+INFO  snapshot cards.png 320x203pt @2.0x window=118683
+INFO  snapshot compact.png 280x87pt @2.0x window=118683
 PASS  compact is smaller than cards  — 87.0 < 203.0
-INFO  snapshot compact-hebrew.png 280x87pt @2.0x window=118428
-INFO  snapshot edit.png 320x228pt @2.0x window=118428
-INFO  snapshot after-finish.png 320x152pt @2.0x window=118428
-PASS  finish removes quest, +1 count, shows quip  — Saved to floppy. Don't eject.
+INFO  snapshot compact-hebrew.png 280x87pt @2.0x window=118683
+INFO  snapshot edit.png 320x228pt @2.0x window=118683
+INFO  snapshot after-finish.png 320x152pt @2.0x window=118683
+PASS  finish removes quest, +1 count, shows quip  — Quest complete! +100 XP
 PASS  save + reload gives identical board
 PASS  reopen restores position (top-left)  — (800.0, 438.0) vs (800.0, 438.0)
-PASS  corrupt save file -> app starts empty with notice, backup kept  — state.corrupt-2026-10-27T19-04-06Z-D62DB0.json
+PASS  corrupt save file -> app starts empty with notice, backup kept  — state.corrupt-2026-10-27T19-10-39Z-DEE9D7.json
 PASS  still no focus steal at end
 RESULT 26/26 passed

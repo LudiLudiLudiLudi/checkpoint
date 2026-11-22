@@ -14,8 +14,16 @@ struct RootView: View {
     private var compact: Bool { model.board.settings.mode == .compact && !model.editing }
 
     var body: some View {
+        let p = Theme.palette
         VStack(spacing: 0) {
             TitleBar(model: model, actions: actions)
+            BandView(band: p.band)
+            if let header = p.listHeader, !model.editing, !compact {
+                Text(String(format: header, model.board.quests.count))
+                    .font(Theme.chromeFont).foregroundStyle(p.textOnFace)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 7).padding(.top, 4)
+            }
             Group {
                 if model.editing { EditView(model: model) }
                 else if compact { CompactView(model: model) }
@@ -26,9 +34,7 @@ struct RootView: View {
         }
         .frame(width: compact ? 280 : 320)
         .fixedSize(horizontal: false, vertical: true)
-        .background(Theme.face)
-        .bevel()
-        .overlay(Rectangle().stroke(Theme.ink.opacity(0.7), lineWidth: 1))
+        .modifier(WindowFrame(theme: model.board.settings.theme))
         .onExitCommand {
             model.editing = false
             NotificationCenter.default.post(name: .sq95EndTyping, object: nil)
@@ -48,6 +54,27 @@ struct RootView: View {
     }
 }
 
+/// The panel's outer look. The 0.2.0 themes keep their exact frame; newer ones can add a thick
+/// shell (C64 border, phone plastic, toy shell) and rounded corners.
+struct WindowFrame: ViewModifier {
+    var theme: ThemeID
+    @ViewBuilder func body(content: Content) -> some View {
+        let p = Theme.palette
+        if p.frame == .bevel && p.outer == nil && p.outerRadius == 0 {
+            content.background(BackdropView(theme: theme)).bevel()
+                .overlay(Rectangle().stroke(Theme.ink.opacity(0.7), lineWidth: 1))
+        } else {
+            let shape = RoundedRectangle(cornerRadius: p.outerRadius, style: .continuous)
+            content
+                .background(BackdropView(theme: theme))
+                .clipShape(RoundedRectangle(cornerRadius: p.outer == nil ? p.outerRadius : max(p.outerRadius - p.outerWidth, 0), style: .continuous))
+                .padding(p.outer == nil ? 0 : p.outerWidth)
+                .background(p.outer ?? p.face, in: shape)
+                .overlay(shape.strokeBorder(p.dark ?? p.shadow, lineWidth: 1))
+        }
+    }
+}
+
 // MARK: - Title bar
 
 struct TitleBar: View {
@@ -56,17 +83,34 @@ struct TitleBar: View {
 
     var body: some View {
         let s = model.board.settings
+        let p = Theme.palette
         HStack(spacing: 3) {
+            if p.decor != .none { DecorView(decor: p.decor).accessibilityHidden(true) }
             DragHandle(onDrag: actions.drag, onDoubleClick: toggleMode)
-                .overlay(alignment: .leading) {
+                .background {
+                    if p.titleLayout == .pinstripes { Pinstripes(color: p.pattern) }
+                }
+                .overlay(alignment: p.titleLayout == .left ? .leading : .center) {
                     HStack(spacing: 5) {
-                        PixelIcon(art: Theme.palette.logo, scale: 1.5)
-                        Text(Theme.palette.title).font(Theme.titleFont).foregroundStyle(Theme.palette.titleText)
+                        if p.logo.height > 0 { PixelIcon(art: p.logo, scale: 1.5) }
+                        if p.pixelTitle {
+                            // Narrow (compact) panels fall back to a short title instead of running under the buttons.
+                            ViewThatFits(in: .horizontal) {
+                                PixelText(p.title, color: p.titleText)
+                                PixelText(p.shortTitle, color: p.titleText)
+                            }
+                        } else {
+                            Text(p.title).font(Theme.titleFont).foregroundStyle(p.titleText)
+                        }
                     }
-                    .padding(.leading, 5)
+                    .padding(.horizontal, p.titleChip != nil || p.titleLayout == .pinstripes ? 5 : 0)
+                    .padding(.vertical, p.titleChip != nil ? 1 : 0)
+                    .background(p.titleChip ?? (p.titleLayout == .pinstripes ? p.titleBar[0] : .clear))
+                    .padding(.leading, p.titleLayout == .left ? 5 : 0)
                     .allowsHitTesting(false)
                 }
                 .accessibilityLabel("Checkpoint title bar. Drag to move.")
+            if p.trailingDecor != .none { DecorView(decor: p.trailingDecor).accessibilityHidden(true) }
 
             Button { model.board.settings.alwaysOnTop.toggle() } label: {
                 Image(systemName: s.alwaysOnTop ? "pin.fill" : "pin.slash").font(.system(size: 8, weight: .bold))
@@ -155,9 +199,11 @@ struct QuestCard: View {
     private var focused: Bool { model.board.focusedID == quest.id }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 6) {
+        let p = Theme.palette
+        let ink = p.cardInk(focused: focused)
+        let row = HStack(alignment: .top, spacing: 6) {
             Button { model.board.focus(quest.id) } label: {
-                PixelIcon(art: focused ? Theme.palette.focusMark : Theme.palette.idleMark, scale: 1.4)
+                PixelIcon(art: focused ? p.focusMark : p.idleMark, scale: 1.4)
                     .frame(width: 14, height: 16)
             }
             .buttonStyle(.plain)
@@ -166,15 +212,15 @@ struct QuestCard: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(quest.title)
                     .font(Theme.questFont)
-                    .foregroundStyle(Theme.ink)
+                    .foregroundStyle(ink)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .direction(for: quest.title)
                 HStack(spacing: 4) {
                     Text(TextDirection.isRTL(quest.subgoal.isEmpty ? quest.title : quest.subgoal) ? "↲" : "↳")
-                        .font(Theme.bodyFont).foregroundStyle(Theme.purple)
+                        .font(Theme.bodyFont).foregroundStyle(p.cardArrow(focused: focused))
                     CommitField(placeholder: "Next tiny step…", value: quest.subgoal, font: Theme.bodyFont,
-                                directionHint: quest.title) {
+                                directionHint: quest.title, ink: ink, placeholderInk: p.cardMuted(focused: focused)) {
                         model.board.setSubgoal(quest.id, $0)
                     }
                 }
@@ -187,10 +233,21 @@ struct QuestCard: View {
                 .accessibilityLabel("Finish \(quest.title)")
         }
         .padding(6)
-        .background(focused ? Theme.card : Theme.face)
-        .bevel(sunken: focused)
-        .overlay(alignment: .leading) {
-            if focused { Rectangle().fill(Theme.teal).frame(width: 3) }
+
+        Group {
+            switch p.focus {
+            case .sunken:
+                row
+                    .background(focused ? Theme.card : Theme.face)
+                    .bevel(sunken: focused)
+                    .overlay(alignment: .leading) {
+                        if focused { Rectangle().fill(Theme.teal).frame(width: 3) }
+                    }
+            case .invert:
+                row.background(p.cardFill(focused: focused), in: RoundedRectangle(cornerRadius: p.radius, style: .continuous))
+            case .box:
+                row.box(p.card, emphasized: focused)
+            }
         }
         .contentShape(Rectangle())
         .onTapGesture { model.board.focus(quest.id) }
@@ -201,8 +258,8 @@ struct EmptyState: View {
     @ObservedObject var model: AppModel
     var body: some View {
         VStack(spacing: 6) {
-            Text("No quests loaded.").font(Theme.questFont).foregroundStyle(Theme.ink)
-            Text("Insert disk 1 of 3.").font(Theme.chromeFont).foregroundStyle(Theme.muted)
+            Text("No quests loaded.").font(Theme.questFont).foregroundStyle(Theme.palette.textOnFace)
+            Text("Insert disk 1 of 3.").font(Theme.chromeFont).foregroundStyle(Theme.palette.faceInk.map { $0.opacity(0.8) } ?? Theme.muted)
             Button("New quest") { model.editing = true }
                 .buttonStyle(ChromeButtonStyle())
                 .keyboardShortcut("n", modifiers: .command)
@@ -218,15 +275,17 @@ struct CompactView: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
+        let p = Theme.palette
         if let q = model.board.focused {
-            HStack(spacing: 6) {
-                PixelIcon(art: Theme.palette.focusMark, scale: 1.4)
+            let ink = p.cardInk(focused: true)
+            let row = HStack(spacing: 6) {
+                PixelIcon(art: p.focusMark, scale: 1.4)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(q.title).font(Theme.questFont).foregroundStyle(Theme.ink).lineLimit(1)
+                    Text(q.title).font(Theme.questFont).foregroundStyle(ink).lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .direction(for: q.title)
                     Text((TextDirection.isRTL(q.subgoal.isEmpty ? q.title : q.subgoal) ? "↲ " : "↳ ") + (q.subgoal.isEmpty ? "…" : q.subgoal))
-                        .font(Theme.bodyFont).foregroundStyle(Theme.muted).lineLimit(1)
+                        .font(Theme.bodyFont).foregroundStyle(p.cardMuted(focused: true)).lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .direction(for: q.subgoal.isEmpty ? q.title : q.subgoal)
                 }
@@ -239,6 +298,11 @@ struct CompactView: View {
                 Button { model.finish(q.id) } label: { Text("✓") }
                     .buttonStyle(ChromeButtonStyle())
                     .accessibilityLabel("Finish \(q.title)")
+            }
+            switch p.focus {
+            case .sunken: row
+            case .invert: row.padding(4).background(p.selection, in: RoundedRectangle(cornerRadius: p.radius, style: .continuous))
+            case .box: row.padding(5).box(p.card, emphasized: true)
             }
         } else {
             EmptyState(model: model)
@@ -271,7 +335,7 @@ struct EditView: View {
                             model.board.setSubgoal(q.id, $0)
                         }
                     }
-                    .padding(4).background(Theme.card).bevel(sunken: true)
+                    .padding(4).box(Theme.card, sunken: true)
                     VStack(spacing: 2) {
                         Button { model.board.move(q.id, by: -1) } label: { Text("▲") }
                             .buttonStyle(ChromeButtonStyle()).disabled(i == 0)
@@ -289,14 +353,15 @@ struct EditView: View {
             if model.board.canAdd {
                 HStack(spacing: 4) {
                     NewQuestField(text: $newTitle, onSubmit: add)
-                        .padding(4).background(Theme.card).bevel(sunken: true)
+                        .padding(4).box(Theme.card, sunken: true)
                     Button("Add", action: add).buttonStyle(ChromeButtonStyle())
                         .disabled(Board.clean(newTitle).isEmpty)
                 }
             } else {
                 Text("3/3 slots full. Finish one to start another.")
-                    .font(Theme.chromeFont).foregroundStyle(Theme.muted)
+                    .font(Theme.chromeFont).foregroundStyle(Theme.palette.faceInk ?? Theme.muted)
             }
+            if model.themeGallery { ThemeGallery(model: model) }
             HStack {
                 ThemePicker(model: model)
                 Spacer()
@@ -354,6 +419,8 @@ struct CommitField: View {
     var allowEmpty = true
     /// Used to pick alignment while the field is empty (e.g. the quest title for its sub-goal).
     var directionHint: String? = nil
+    var ink: Color? = nil
+    var placeholderInk: Color? = nil
     let commit: (String) -> Void
 
     @State private var text = ""
@@ -370,13 +437,13 @@ struct CommitField: View {
         TextField("", text: $text)
             .textFieldStyle(.plain)
             .font(font)
-            .foregroundStyle(Theme.ink)
+            .foregroundStyle(ink ?? Theme.ink)
             // Align by the text itself (or the hint) so Hebrew sits right and English left.
             .multilineTextAlignment(rtl ? .trailing : .leading)
             .environment(\.layoutDirection, .leftToRight)
             .background(alignment: rtl ? .trailing : .leading) {
                 if text.isEmpty {
-                    Text(placeholder).font(font).foregroundStyle(Theme.muted).allowsHitTesting(false)
+                    Text(placeholder).font(font).foregroundStyle(placeholderInk ?? Theme.muted).allowsHitTesting(false)
                 }
             }
             .accessibilityLabel(placeholder)
@@ -400,33 +467,122 @@ struct CommitField: View {
 
 // MARK: - Theme picker
 
-/// Four mini previews (title bar + logo on the window face). Click to switch; saved right away.
-/// The chosen theme's name is spelled out next to them.
+/// Current theme as a button: a small swatch and its name. Opens the gallery above it.
 struct ThemePicker: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        HStack(spacing: 4) {
-            ForEach(ThemeID.allCases, id: \.self) { id in
-                let p = Palette.of(id)
-                let on = model.board.settings.theme == id
-                Button { model.board.settings.theme = id } label: {
-                    VStack(spacing: 0) {
-                        LinearGradient(colors: p.titleBar.count > 1 ? p.titleBar : [p.titleBar[0], p.titleBar[0]],
-                                       startPoint: .leading, endPoint: .trailing).frame(height: 5)
-                        ZStack { p.face; PixelIcon(art: p.logo, scale: 1) }.frame(height: 13)
-                    }
-                    .frame(width: 24)
-                    .overlay(Rectangle().stroke(on ? Theme.ink : Theme.shadow, lineWidth: on ? 2 : 1))
-                }
-                .buttonStyle(.plain)
-                .help(id.displayName)
-                .accessibilityLabel("Theme \(id.displayName)\(on ? ", selected" : "")")
+        let id = model.board.settings.theme
+        Button { model.themeGallery.toggle() } label: {
+            HStack(spacing: 4) {
+                ThemeSwatch(id: id, width: 26, height: 16)
+                Text(id.displayName).lineLimit(1)
+                Text(model.themeGallery ? "▾" : "▸")
             }
-            Text(model.board.settings.theme.displayName)
-                .font(Theme.chromeFont).foregroundStyle(Theme.muted).lineLimit(1)
-                .accessibilityHidden(true)
         }
+        .buttonStyle(ChromeButtonStyle(active: model.themeGallery))
+        .help("Theme: \(id.displayName). Click to choose from \(ThemeID.allCases.count).")
+        .accessibilityLabel("Theme \(id.displayName). Choose theme")
+    }
+}
+
+/// 24 themes in four groups of six: group tabs, then a 3-wide grid of live mini previews.
+/// Clicking a tile switches and saves right away; quests, focus and position are untouched.
+struct ThemeGallery: View {
+    @ObservedObject var model: AppModel
+
+    var body: some View {
+        let p = Theme.palette
+        let current = model.board.settings.theme
+        let group = model.themeGroup ?? current.group
+        VStack(spacing: 4) {
+            HStack(spacing: 3) {
+                ForEach(ThemeGroup.allCases, id: \.self) { g in
+                    Button(g.displayName) { model.themeGroup = g }
+                        .buttonStyle(ChromeButtonStyle(active: g == group))
+                        .accessibilityLabel("\(g.displayName) themes\(g == group ? ", shown" : "")")
+                }
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(94), spacing: 4), count: 3), spacing: 4) {
+                ForEach(group.themes, id: \.self) { id in
+                    let on = id == current
+                    Button { model.board.settings.theme = id } label: {
+                        VStack(spacing: 2) {
+                            ThemeSwatch(id: id, width: 90, height: 38)
+                                .overlay(Rectangle().strokeBorder(on ? p.accent : .clear, lineWidth: 2).padding(-2))
+                            Text(id.displayName)
+                                .font(.system(size: 9, weight: on ? .heavy : .semibold))
+                                .foregroundStyle(p.textOnFace)
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                        }
+                        .frame(width: 94)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(id.reference)
+                    .accessibilityLabel("Theme \(id.displayName)\(on ? ", selected" : "")")
+                }
+            }
+        }
+        .padding(4)
+        .box(p.face, sunken: true)
+    }
+}
+
+/// Mini preview of a theme, drawn from its palette (not from the active theme).
+struct ThemeSwatch: View {
+    let id: ThemeID
+    var width: CGFloat
+    var height: CGFloat
+
+    var body: some View {
+        let p = Palette.of(id)
+        let titleH = max(4, height * 0.2)
+        VStack(spacing: 0) {
+            ZStack(alignment: .leading) {
+                LinearGradient(colors: p.titleBar.count > 1 ? p.titleBar : [p.titleBar[0], p.titleBar[0]],
+                               startPoint: .leading, endPoint: .trailing)
+                if p.titleLayout == .pinstripes { Pinstripes(color: p.pattern) }
+                if width > 40, p.logo.height > 0 { PixelIcon(art: p.logo, scale: 1).padding(.leading, 2) }
+            }
+            .frame(height: titleH)
+            .clipped()
+            ZStack {
+                p.face
+                if width > 40 {
+                    VStack(spacing: 2) {
+                        miniCard(p, focused: true)
+                        miniCard(p, focused: false)
+                    }
+                    .padding(.horizontal, 4)
+                } else {
+                    miniCard(p, focused: true).padding(.horizontal, 2)
+                }
+            }
+            Rectangle().fill(p.statusFill ?? (p.status == .lcd ? p.lcdBack : p.accent.opacity(0.85))).frame(height: max(2, height * 0.1))
+        }
+        .frame(width: width, height: height)
+        .padding(p.outer == nil ? 0 : 2)
+        .background(p.outer ?? .clear)
+        .clipShape(RoundedRectangle(cornerRadius: min(p.outerRadius, 6), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: min(p.outerRadius, 6), style: .continuous).strokeBorder(Color.black.opacity(0.35), lineWidth: 1))
+        .accessibilityHidden(true)
+    }
+
+    private func miniCard(_ p: Palette, focused: Bool) -> some View {
+        let fill = p.focus == .invert ? (focused ? p.selection : p.face) : (focused || p.focus == .box ? p.card : p.face)
+        let ink = p.focus == .invert && focused ? p.selectionInk : p.ink
+        return HStack(spacing: 2) {
+            Rectangle().fill(focused ? p.accent : p.muted).frame(width: 3, height: 3)
+            VStack(alignment: .leading, spacing: 1) {
+                Capsule().fill(ink).frame(width: width * 0.4, height: 2)
+                Capsule().fill(ink.opacity(0.6)).frame(width: width * 0.28, height: 1.5)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(2)
+        .background(fill)
+        .overlay(Rectangle().strokeBorder(p.focus == .box ? (focused ? p.accent : p.shadow) : .clear, lineWidth: 1))
     }
 }
 
@@ -436,7 +592,9 @@ struct StatusStrip: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        HStack(spacing: 4) {
+        let p = Theme.palette
+        let classic = p.frame == .bevel && p.statusFill == nil
+        let content = HStack(spacing: 4) {
             if let n = model.notice {
                 Text(n).lineLimit(2)
                 Spacer(minLength: 0)
@@ -449,56 +607,14 @@ struct StatusStrip: View {
             }
         }
         .font(Theme.chromeFont)
-        .foregroundStyle(Theme.ink)
+        .foregroundStyle(p.statusFill == nil ? p.textOnFace : p.ink)
         .padding(.horizontal, 5).padding(.vertical, 2)
-        .bevel(sunken: true)
+
+        Group {
+            if classic { content.bevel(sunken: true) }
+            else { content.padding(.vertical, 1).box(p.statusFill ?? .clear, sunken: true) }
+        }
         .padding([.horizontal, .bottom], 4)
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// The bottom strip in each theme's own language. Same two numbers everywhere: quests finished
-/// (as XP) and open quests out of 3.
-struct ThemedStatus: View {
-    let board: Board
-    private var xp: Int { board.completedCount * 100 }
-    private var open: Int { board.quests.count }
-
-    var body: some View {
-        let p = Theme.palette
-        switch p.status {
-        case .minesweeper:
-            // Quests finished, face, open quests. Board cleared after a win: shades on.
-            LEDCounter(value: board.completedCount).accessibilityLabel("\(board.completedCount) quests finished")
-            Spacer(minLength: 0)
-            PixelIcon(art: open == 0 && board.completedCount > 0 ? .cool : .smiley, scale: 1.2)
-                .frame(width: 18, height: 17).background(Theme.face).bevel()
-            Spacer(minLength: 0)
-            LEDCounter(value: open).accessibilityLabel("\(open) of \(Board.maxQuests) quests")
-        case .resources:
-            PixelIcon(art: .coin, scale: 1.5)
-            Text("\(xp)").accessibilityLabel("\(xp) XP")
-            Spacer(minLength: 0)
-            PixelIcon(art: .villager, scale: 1.5)
-            Text("\(open)/\(Board.maxQuests)").accessibilityLabel("\(open) of \(Board.maxQuests) quests")
-        case .hud:
-            PixelIcon(art: .medkit, scale: 1.5)
-            Text("\(xp) XP").foregroundStyle(p.accent)
-            Spacer(minLength: 0)
-            Text("OBJ \(open)/\(Board.maxQuests)").foregroundStyle(p.accent)
-                .accessibilityLabel("\(open) of \(Board.maxQuests) quests")
-        case .lcd:
-            HStack(spacing: 6) {
-                Text("TRK \(String(format: "%02d/%02d", open, Board.maxQuests))")
-                    .accessibilityLabel("\(open) of \(Board.maxQuests) quests")
-                Spacer(minLength: 0)
-                PixelIcon(art: .equalizer, scale: 1.2)
-                Text(String(format: "XP %04d", min(xp, 9999))).accessibilityLabel("\(xp) XP")
-            }
-            .font(.system(size: 11, weight: .bold, design: .monospaced))
-            .foregroundStyle(p.lcdText)
-            .padding(.horizontal, 4).padding(.vertical, 1)
-            .background(p.lcdBack)
-        }
     }
 }
