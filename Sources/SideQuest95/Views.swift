@@ -42,10 +42,10 @@ struct RootView: View {
         .background(focusShortcuts)
     }
 
-    /// ⌘1–⌘3 jump focus between quests (work while the panel has keyboard focus).
+    /// ⌘1–⌘5 jump focus between quests (work while the panel has keyboard focus).
     private var focusShortcuts: some View {
         ZStack {
-            ForEach(Array(model.board.quests.prefix(3).enumerated()), id: \.element.id) { i, q in
+            ForEach(Array(model.board.quests.prefix(Board.maxQuests).enumerated()), id: \.element.id) { i, q in
                 Button("") { model.board.focus(q.id) }
                     .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
             }
@@ -358,7 +358,7 @@ struct EditView: View {
                         .disabled(Board.clean(newTitle).isEmpty)
                 }
             } else {
-                Text("3/3 slots full. Finish one to start another.")
+                Text("\(Board.maxQuests)/\(Board.maxQuests) slots full. Finish one to start another.")
                     .font(Theme.chromeFont).foregroundStyle(Theme.palette.faceInk ?? Theme.muted)
             }
             if model.themeGallery { ThemeGallery(model: model) }

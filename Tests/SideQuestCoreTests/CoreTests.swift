@@ -4,14 +4,12 @@ import Testing
 @testable import SideQuestCore
 
 @Suite struct BoardTests {
-    @Test func addCapsAtThreeAndRejectsEmpty() {
+    @Test func addCapsAtFiveAndRejectsEmpty() {
         var b = Board()
         #expect(b.add(title: "   ") == nil)
-        #expect(b.add(title: "A") != nil)
-        #expect(b.add(title: "B") != nil)
-        #expect(b.add(title: "C") != nil)
-        #expect(b.add(title: "D") == nil)
-        #expect(b.quests.map(\.title) == ["A", "B", "C"])
+        for t in ["A", "B", "C", "D", "E"] { #expect(b.add(title: t) != nil) }
+        #expect(b.add(title: "F") == nil)
+        #expect(b.quests.map(\.title) == ["A", "B", "C", "D", "E"])
         #expect(b.focused?.title == "A")
     }
 
@@ -67,11 +65,11 @@ import Testing
     @Test func normalizeRepairsBadData() {
         var b = Board()
         let q = Quest(title: "A")
-        b.quests = [q, q, Quest(title: "  "), Quest(title: "B"), Quest(title: "C"), Quest(title: "D")]
+        b.quests = [q, q, Quest(title: "  "), Quest(title: "B"), Quest(title: "C"), Quest(title: "D"), Quest(title: "E"), Quest(title: "F")]
         b.focusedID = UUID()
         b.completedCount = -4
         b.normalize()
-        #expect(b.quests.map(\.title) == ["A", "B", "C"])
+        #expect(b.quests.map(\.title) == ["A", "B", "C", "D", "E"])
         #expect(b.focusedID == q.id)
         #expect(b.completedCount == 0)
     }

@@ -2,7 +2,7 @@
 
 Three quests. One next step each. Without opening another 95 windows.
 
-A small floating panel for macOS that shows the 0–3 main tasks you're working on and the current
+A small floating panel for macOS that shows the 0–5 main tasks you're working on and the current
 sub-goal of each. It runs locally only: no server, no account, no telemetry, no sync, no timers, no notifications, no login item.
 
 ## Build and open (Command Line Tools, no Xcode)
@@ -28,8 +28,8 @@ Data is saved to `~/Library/Application Support/SideQuest95/state.json`.
 - **Menu bar `SQ95`**: Show/Hide, Edit Quests…, Always on Top, Lock Position, Compact Mode, Bring Panel Here, Quit.
 - **Title bar**: drag to move (double-click toggles compact). Buttons: 📌 always on top · 🔒 lock position · ✎ edit · `_`/`□` compact/cards · `×` hide.
 - **Cards**: click a card or ○ to focus it. Type the next tiny step in the ↳ line. ✓ finishes the quest (+100 XP, small quip).
-- **Edit**: rename, set the sub-goal, ▲▼ reorder, ✕ drop without XP. Add up to 3 quests.
-- **Keys** (only while the panel has keyboard focus): ⌘E edit, ⌘. compact, ⌘1–3 focus, ⌘W hide, Esc/⌘↩ done.
+- **Edit**: rename, set the sub-goal, ▲▼ reorder, ✕ drop without XP. Add up to 5 quests.
+- **Keys** (only while the panel has keyboard focus): ⌘E edit, ⌘. compact, ⌘1–5 focus, ⌘W hide, Esc/⌘↩ done.
 
 ## Behaviour and limits (honest version)
 

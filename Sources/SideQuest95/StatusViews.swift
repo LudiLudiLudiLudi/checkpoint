@@ -2,7 +2,7 @@ import SwiftUI
 import SideQuestCore
 
 /// The bottom strip in each theme's own language. Same numbers everywhere: quests finished
-/// (as XP / score / counter), open quests out of 3, and progress to the next level (5 quests a level).
+/// (as XP / score / counter), open quests out of 5, and progress to the next level (5 quests a level).
 struct ThemedStatus: View {
     let board: Board
     var theme = Theme.current

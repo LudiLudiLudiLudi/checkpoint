@@ -178,7 +178,7 @@ public struct Settings: Codable, Equatable {
 
 /// Everything the app persists. Version field lets us migrate later.
 public struct Board: Codable, Equatable {
-    public static let maxQuests = 3
+    public static let maxQuests = 5
     public static let maxTitleLength = 80
 
     public var version = 1
