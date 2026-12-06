@@ -21,7 +21,7 @@ T=$(mktemp -d); SQ95_STATE=$T/state.json SQ95_OUT=$PWD/evidence \
   "build/next/Checkpoint.app/Contents/MacOS/Checkpoint" --selftest
 ```
 
-Data is saved to `~/Library/Application Support/SideQuest95/state.json`.
+Data is saved to `~/Library/Application Support/Checkpoint/state.json`. On first launch, an existing `SideQuest95` folder is moved there once (never overwrites).
 
 ## Using it
 

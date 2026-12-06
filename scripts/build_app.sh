@@ -1,8 +1,8 @@
 #!/bin/bash
 # Builds Checkpoint.app with Command Line Tools only (no Xcode). Local ad-hoc signature, no paid signing.
 # Output goes to build/next/ by default so a copy that is already running is never replaced.
-# Bundle id and data folder stay as they were (local.eyal.sidequest95, ~/Library/Application Support/SideQuest95),
-# so the renamed app opens the same quests, position and theme.
+# Bundle id stays local.eyal.sidequest95. The app moves ~/Library/Application Support/SideQuest95 to Checkpoint on first launch,
+# so it keeps the same quests, position and theme.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${1:-build/next}"

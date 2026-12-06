@@ -14,10 +14,27 @@ public struct Store {
 
     public init(url: URL) { self.url = url }
 
-    public static func defaultURL() -> URL {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return base.appendingPathComponent("SideQuest95", isDirectory: true)
-            .appendingPathComponent("state.json")
+    public static let folderName = "Checkpoint"
+    public static let legacyFolderName = "SideQuest95"
+
+    public static var appSupport: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    }
+
+    public static func defaultURL(base: URL = appSupport) -> URL {
+        base.appendingPathComponent(folderName, isDirectory: true).appendingPathComponent("state.json")
+    }
+
+    /// One-time move of the pre-rename data folder (`SideQuest95`) to `Checkpoint`.
+    /// Only runs when the new folder doesn't exist yet, so it never overwrites anything.
+    /// Returns true if it moved the folder.
+    @discardableResult
+    public static func migrateLegacyFolder(base: URL = appSupport) -> Bool {
+        let fm = FileManager.default
+        let old = base.appendingPathComponent(legacyFolderName, isDirectory: true)
+        let new = base.appendingPathComponent(folderName, isDirectory: true)
+        guard fm.fileExists(atPath: old.path), !fm.fileExists(atPath: new.path) else { return false }
+        return (try? fm.moveItem(at: old, to: new)) != nil
     }
 
     public func load() -> (Board, LoadResult) {

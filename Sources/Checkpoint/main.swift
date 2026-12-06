@@ -18,7 +18,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             exit(0)
         }
         let env = ProcessInfo.processInfo.environment
-        let url = env["SQ95_STATE"].map { URL(fileURLWithPath: $0) } ?? Store.defaultURL()
+        let url: URL
+        if let custom = env["SQ95_STATE"] {
+            url = URL(fileURLWithPath: custom)
+        } else {
+            Store.migrateLegacyFolder()
+            url = Store.defaultURL()
+        }
         model = AppModel(store: Store(url: url))
         panel = PanelController(model: model)
 

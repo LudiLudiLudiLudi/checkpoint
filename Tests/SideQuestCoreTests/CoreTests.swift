@@ -88,6 +88,36 @@ import Testing
         return Store(url: dir.appendingPathComponent("state.json"))
     }
 
+    @Test func migratesLegacyFolderOnce() throws {
+        let fm = FileManager.default
+        let base = fm.temporaryDirectory.appendingPathComponent("cp-mig-\(UUID().uuidString)")
+        let old = base.appendingPathComponent("SideQuest95")
+        try fm.createDirectory(at: old, withIntermediateDirectories: true)
+        var b = Board()
+        b.add(title: "Legacy quest")
+        try Store(url: old.appendingPathComponent("state.json")).save(b)
+
+        #expect(Store.migrateLegacyFolder(base: base) == true)
+        #expect(!fm.fileExists(atPath: old.path))
+        let (loaded, result) = Store(url: Store.defaultURL(base: base)).load()
+        #expect(result == .loaded)
+        #expect(loaded.quests.map(\.title) == ["Legacy quest"])
+        #expect(Store.migrateLegacyFolder(base: base) == false)
+    }
+
+    @Test func migrationNeverOverwritesNewFolder() throws {
+        let fm = FileManager.default
+        let base = fm.temporaryDirectory.appendingPathComponent("cp-mig-\(UUID().uuidString)")
+        var oldBoard = Board(); oldBoard.add(title: "Old")
+        var newBoard = Board(); newBoard.add(title: "New")
+        try Store(url: base.appendingPathComponent("SideQuest95/state.json")).save(oldBoard)
+        try Store(url: Store.defaultURL(base: base)).save(newBoard)
+
+        #expect(Store.migrateLegacyFolder(base: base) == false)
+        #expect(Store(url: Store.defaultURL(base: base)).load().0.quests.map(\.title) == ["New"])
+        #expect(fm.fileExists(atPath: base.appendingPathComponent("SideQuest95/state.json").path))
+    }
+
     @Test func roundTrip() throws {
         let s = tempStore()
         #expect(s.load().1 == .fresh)
