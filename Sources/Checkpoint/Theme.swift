@@ -1,5 +1,5 @@
 import SwiftUI
-import SideQuestCore
+import CheckpointCore
 
 /// How the bottom strip reads in each theme.
 enum StatusStyle {

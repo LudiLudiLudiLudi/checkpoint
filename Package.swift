@@ -6,9 +6,9 @@ let package = Package(
     platforms: [.macOS(.v14)],
     targets: [
         // Pure logic: model, storage, panel geometry. No AppKit, fully unit-tested.
-        .target(name: "SideQuestCore"),
+        .target(name: "CheckpointCore"),
         // The app: NSPanel + SwiftUI + menu bar item.
-        .executableTarget(name: "Checkpoint", dependencies: ["SideQuestCore"]),
-        .testTarget(name: "SideQuestCoreTests", dependencies: ["SideQuestCore"]),
+        .executableTarget(name: "Checkpoint", dependencies: ["CheckpointCore"]),
+        .testTarget(name: "CheckpointCoreTests", dependencies: ["CheckpointCore"]),
     ]
 )

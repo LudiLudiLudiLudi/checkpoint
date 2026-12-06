@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds Checkpoint.app with Command Line Tools only (no Xcode). Local ad-hoc signature, no paid signing.
 # Output goes to build/next/ by default so a copy that is already running is never replaced.
-# Bundle id stays local.eyal.sidequest95. The app moves ~/Library/Application Support/SideQuest95 to Checkpoint on first launch,
+# Bundle id is local.eyal.checkpoint (was local.eyal.sidequest95). The app moves ~/Library/Application Support/SideQuest95 to Checkpoint on first launch,
 # so it keeps the same quests, position and theme.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,7 +21,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <plist version="1.0"><dict>
   <key>CFBundleName</key><string>Checkpoint</string>
   <key>CFBundleDisplayName</key><string>Checkpoint</string>
-  <key>CFBundleIdentifier</key><string>local.eyal.sidequest95</string>
+  <key>CFBundleIdentifier</key><string>local.eyal.checkpoint</string>
   <key>CFBundleExecutable</key><string>Checkpoint</string>
   <key>CFBundleIconFile</key><string>Checkpoint</string>
   <key>CFBundlePackageType</key><string>APPL</string>

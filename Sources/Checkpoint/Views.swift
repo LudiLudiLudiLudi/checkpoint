@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import SideQuestCore
+import CheckpointCore
 
 struct PanelActions {
     var drag: (NSEvent) -> Void

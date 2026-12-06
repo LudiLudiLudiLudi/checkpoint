@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import SideQuestCore
+import CheckpointCore
 
 /// Shared switch for the Hebrew typing fix, so the headless check can turn it off and prove its
 /// regression test actually catches the bug. Always true in normal use.

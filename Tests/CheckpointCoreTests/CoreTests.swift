@@ -1,7 +1,7 @@
 import Foundation
 import CoreGraphics
 import Testing
-@testable import SideQuestCore
+@testable import CheckpointCore
 
 @Suite struct BoardTests {
     @Test func addCapsAtFiveAndRejectsEmpty() {

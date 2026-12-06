@@ -1,5 +1,5 @@
 import Foundation
-import SideQuestCore
+import CheckpointCore
 
 /// Observable wrapper around the Board: every change is saved (debounced, atomic).
 @MainActor

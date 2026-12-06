@@ -1,7 +1,7 @@
 import AppKit
 import Combine
 import SwiftUI
-import SideQuestCore
+import CheckpointCore
 
 /// Borderless, non-activating panel: clicking it never activates Checkpoint or pulls
 /// you out of the app you're working in. It only takes keyboard focus when you click a text field.

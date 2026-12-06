@@ -1,5 +1,5 @@
 import SwiftUI
-import SideQuestCore
+import CheckpointCore
 
 /// The bottom strip in each theme's own language. Same numbers everywhere: quests finished
 /// (as XP / score / counter), open quests out of 5, and progress to the next level (5 quests a level).

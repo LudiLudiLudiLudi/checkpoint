@@ -1,5 +1,5 @@
 import AppKit
-import SideQuestCore
+import CheckpointCore
 
 /// Menu bar icon + the floating panel. No Dock icon, no login item, no network.
 @MainActor

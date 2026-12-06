@@ -1,5 +1,5 @@
 import AppKit
-import SideQuestCore
+import CheckpointCore
 
 /// `Checkpoint --selftest`: drives the REAL panel in the running app (no mocks) and prints
 /// PASS/FAIL lines. Uses SQ95_STATE (temp file) so it never touches your real quests.
