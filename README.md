@@ -18,7 +18,7 @@ Live self-test on the real panel. It uses a temporary save file and never touche
 
 ```bash
 T=$(mktemp -d); SQ95_STATE=$T/state.json SQ95_OUT=$PWD/evidence \
-  "build/next/Checkpoint.app/Contents/MacOS/SideQuest95" --selftest
+  "build/next/Checkpoint.app/Contents/MacOS/Checkpoint" --selftest
 ```
 
 Data is saved to `~/Library/Application Support/SideQuest95/state.json`.
@@ -58,7 +58,7 @@ Data is saved to `~/Library/Application Support/SideQuest95/state.json`.
 - Headless check (no window, no menu bar item, can't activate, temp data; safe while you work):
 
 ```bash
-CP_OUT=$PWD/evidence/checkpoint/themes build/next/Checkpoint.app/Contents/MacOS/SideQuest95 --headless-check
+CP_OUT=$PWD/evidence/checkpoint/themes build/next/Checkpoint.app/Contents/MacOS/Checkpoint --headless-check
 ```
 
   It types into the real fields with the fix on (must pass) and off (must break: proves the test sees the bug).

@@ -1,6 +1,6 @@
 import CoreGraphics
 import Foundation
-// Finds the SideQuest95 panel by owner name, drags its title bar by (dx, dy). Prints before/after bounds.
+// Finds the Checkpoint panel by owner name, drags its title bar by (dx, dy). Prints before/after bounds.
 func panelBounds() -> CGRect? {
     let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as! [[String: Any]]
     for w in list where (w[kCGWindowOwnerName as String] as? String) == "Checkpoint" {

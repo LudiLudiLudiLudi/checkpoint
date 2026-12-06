@@ -6,7 +6,7 @@
 # Safe to run while someone uses the Mac: the test panel ignores real clicks, so it never takes their typing.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-BIN="build/next/Checkpoint.app/Contents/MacOS/SideQuest95"
+BIN="build/next/Checkpoint.app/Contents/MacOS/Checkpoint"
 OUT=evidence/ui
 mkdir -p "$OUT"
 fail=0

@@ -1,7 +1,7 @@
 import AppKit
 import SideQuestCore
 
-/// `SideQuest95 --typetest`: types into the REAL text fields of the live panel by sending real
+/// `Checkpoint --typetest`: types into the REAL text fields of the live panel by sending real
 /// key-down/key-up NSEvents through NSApp.sendEvent (the same path a keyboard press takes inside
 /// the app: window -> field editor -> interpretKeyEvents). Checks what the field shows, not just the model.
 @MainActor

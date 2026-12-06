@@ -1,7 +1,7 @@
 import AppKit
 import SideQuestCore
 
-/// `SideQuest95 --selftest`: drives the REAL panel in the running app (no mocks) and prints
+/// `Checkpoint --selftest`: drives the REAL panel in the running app (no mocks) and prints
 /// PASS/FAIL lines. Uses SQ95_STATE (temp file) so it never touches your real quests.
 /// Writes PNG snapshots of the live panel to SQ95_OUT if set.
 /// Display connect/disconnect is SIMULATED by moving the panel off every screen and calling the
