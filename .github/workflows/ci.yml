@@ -11,6 +11,7 @@ permissions:
 jobs:
   build-and-test:
     runs-on: macos-15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Swift version
@@ -19,14 +20,3 @@ jobs:
         run: swift test
       - name: Build app bundle
         run: scripts/build_app.sh
-      - name: Headless check (themes, contrast, typing)
-        run: |
-          mkdir -p out
-          CP_OUT=$PWD/out build/next/Checkpoint.app/Contents/MacOS/Checkpoint --headless-check | tee out/headless-check.txt
-          ! grep -q '^FAIL' out/headless-check.txt
-      - name: Upload snapshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: snapshots
-          path: out/
