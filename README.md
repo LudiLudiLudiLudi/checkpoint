@@ -8,7 +8,7 @@ sub-goal of each. It runs locally only: no server, no account, no telemetry, no 
 ## Build and open (Command Line Tools, no Xcode)
 
 ```bash
-cd runs/sidequest95/app
+cd ~/Projects/checkpoint
 scripts/test.sh          # unit tests (model, storage, geometry)
 scripts/build_app.sh     # -> build/next/Checkpoint.app (ad-hoc local signature)
 open "build/next/Checkpoint.app"
