@@ -19,7 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         let env = ProcessInfo.processInfo.environment
         let url: URL
-        if let custom = env["SQ95_STATE"] {
+        if let custom = env["CP_STATE"] {
             url = URL(fileURLWithPath: custom)
         } else {
             Store.migrateLegacyFolder()

@@ -37,7 +37,7 @@ struct RootView: View {
         .modifier(WindowFrame(theme: model.board.settings.theme))
         .onExitCommand {
             model.editing = false
-            NotificationCenter.default.post(name: .sq95EndTyping, object: nil)
+            NotificationCenter.default.post(name: .cpEndTyping, object: nil)
         }
         .background(focusShortcuts)
     }
@@ -367,7 +367,7 @@ struct EditView: View {
                 Spacer()
                 Button("Done") {
                     model.editing = false
-                    NotificationCenter.default.post(name: .sq95EndTyping, object: nil)
+                    NotificationCenter.default.post(name: .cpEndTyping, object: nil)
                 }
                     .buttonStyle(ChromeButtonStyle())
                     .keyboardShortcut(.return, modifiers: .command)
@@ -456,7 +456,7 @@ struct CommitField: View {
             }
             .onSubmit {
                 focused = false
-                NotificationCenter.default.post(name: .sq95EndTyping, object: nil)
+                NotificationCenter.default.post(name: .cpEndTyping, object: nil)
             }
             .onChange(of: focused) { _, f in
                 typingRTL = f ? naturalRTL : nil

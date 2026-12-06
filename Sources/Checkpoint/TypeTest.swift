@@ -201,7 +201,7 @@ final class TypeTest {
         // Someone may be using the Mac while this runs: real clicks pass through the test panel,
         // so it never becomes key and never takes their typing. Posted test events still arrive.
         panel.ignoresMouseEvents = true
-        if let only = ProcessInfo.processInfo.environment["SQ95_THEMES"] {
+        if let only = ProcessInfo.processInfo.environment["CP_THEMES"] {
             themes = only.split(separator: ",").compactMap { ThemeID(rawValue: String($0)) }
         }
         pc.show()
@@ -219,10 +219,10 @@ final class TypeTest {
     func runScenario(_ i: Int) {
         guard i < scenarios.count else { themeIndex += 1; return runTheme() }
         let sc = scenarios[i]
-        if let only = ProcessInfo.processInfo.environment["SQ95_ONLY"], !sc.name.contains(only) { return runScenario(i + 1) }
+        if let only = ProcessInfo.processInfo.environment["CP_ONLY"], !sc.name.contains(only) { return runScenario(i + 1) }
         let label = "[\(themes[themeIndex].rawValue)] \(sc.name)"
         model.editing = false
-        NotificationCenter.default.post(name: .sq95EndTyping, object: nil)
+        NotificationCenter.default.post(name: .cpEndTyping, object: nil)
         step(0.25) { [self] in
             var b = Board(); b.settings = model.board.settings
             b.settings.mode = sc.mode

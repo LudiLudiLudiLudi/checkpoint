@@ -84,7 +84,7 @@ import Testing
 
 @Suite struct StoreTests {
     func tempStore() -> Store {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("sq95-\(UUID().uuidString)")
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("cp-\(UUID().uuidString)")
         return Store(url: dir.appendingPathComponent("state.json"))
     }
 

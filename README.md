@@ -17,7 +17,7 @@ open "build/next/Checkpoint.app"
 Live self-test on the real panel. It uses a temporary save file and never touches your quests:
 
 ```bash
-T=$(mktemp -d); SQ95_STATE=$T/state.json SQ95_OUT=$PWD/evidence \
+T=$(mktemp -d); CP_STATE=$T/state.json CP_OUT=$PWD/evidence \
   "build/next/Checkpoint.app/Contents/MacOS/Checkpoint" --selftest
 ```
 
@@ -25,7 +25,7 @@ Data is saved to `~/Library/Application Support/Checkpoint/state.json`. On first
 
 ## Using it
 
-- **Menu bar `SQ95`**: Show/Hide, Edit Quests…, Always on Top, Lock Position, Compact Mode, Bring Panel Here, Quit.
+- **Menu bar flag icon**: Show/Hide, Edit Quests…, Always on Top, Lock Position, Compact Mode, Bring Panel Here, Quit.
 - **Title bar**: drag to move (double-click toggles compact). Buttons: 📌 always on top · 🔒 lock position · ✎ edit · `_`/`□` compact/cards · `×` hide.
 - **Cards**: click a card or ○ to focus it. Type the next tiny step in the ↳ line. ✓ finishes the quest (+100 XP, small quip).
 - **Edit**: rename, set the sub-goal, ▲▼ reorder, ✕ drop without XP. Add up to 5 quests.

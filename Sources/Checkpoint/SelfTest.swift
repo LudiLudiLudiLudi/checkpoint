@@ -2,15 +2,15 @@ import AppKit
 import CheckpointCore
 
 /// `Checkpoint --selftest`: drives the REAL panel in the running app (no mocks) and prints
-/// PASS/FAIL lines. Uses SQ95_STATE (temp file) so it never touches your real quests.
-/// Writes PNG snapshots of the live panel to SQ95_OUT if set.
+/// PASS/FAIL lines. Uses CP_STATE (temp file) so it never touches your real quests.
+/// Writes PNG snapshots of the live panel to CP_OUT if set.
 /// Display connect/disconnect is SIMULATED by moving the panel off every screen and calling the
 /// same handler the system notification calls; a real cable test is separate (see README).
 @MainActor
 final class SelfTest {
     let app: AppDelegate
     var results: [(String, Bool, String)] = []
-    let out = ProcessInfo.processInfo.environment["SQ95_OUT"].map { URL(fileURLWithPath: $0) }
+    let out = ProcessInfo.processInfo.environment["CP_OUT"].map { URL(fileURLWithPath: $0) }
 
     init(app: AppDelegate) { self.app = app }
 
@@ -27,7 +27,7 @@ final class SelfTest {
         setvbuf(stdout, nil, _IOLBF, 0)
         // Real clicks pass through while the test runs, so it can't grab someone's typing.
         panel.ignoresMouseEvents = true
-        if let t = ProcessInfo.processInfo.environment["SQ95_THEME"].flatMap(ThemeID.init(rawValue:)) {
+        if let t = ProcessInfo.processInfo.environment["CP_THEME"].flatMap(ThemeID.init(rawValue:)) {
             model.board.settings.theme = t
         }
         let frontBefore = NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "?"
@@ -133,7 +133,7 @@ final class SelfTest {
                   panel.isKeyWindow && during == front,
                   "key=\(panel.isKeyWindow) frontmost \(front) -> \(during) NSApp.isActive=\(NSApp.isActive)")
             model.editing = false
-            NotificationCenter.default.post(name: .sq95EndTyping, object: nil)
+            NotificationCenter.default.post(name: .cpEndTyping, object: nil)
             step(0.4) { [self] in
                 let after = NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "?"
                 check("after Done: panel gives keyboard back, frontmost app unchanged",

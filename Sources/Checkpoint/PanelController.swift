@@ -107,7 +107,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.screensChanged() }
             .store(in: &bag)
-        NotificationCenter.default.publisher(for: .sq95EndTyping)
+        NotificationCenter.default.publisher(for: .cpEndTyping)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.giveKeyboardBack() }
             .store(in: &bag)
@@ -264,7 +264,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
 extension Notification.Name {
     /// Posted when the user finishes typing (Enter in a field, Done, Esc).
-    static let sq95EndTyping = Notification.Name("sq95EndTyping")
+    static let cpEndTyping = Notification.Name("cpEndTyping")
 }
 
 extension NSScreen {
