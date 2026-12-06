@@ -1,5 +1,0 @@
---- relaunch
-FIELD 0 'relaunch EN step'
-FIELD 1 'צעד אחרי הפעלה מחדש'
-THEME win95
-PASS  relaunch shows typed HE+EN text and theme

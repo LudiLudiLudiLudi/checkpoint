@@ -185,6 +185,37 @@ struct ThemedStatus: View {
             LevelBar(fraction: progress, fill: p.accent, trough: p.face, border: p.accent2, radius: 3, height: 9)
             PixelText("\(Int(progress * 100))%", color: p.accent2, scale: 1)
             Text("skip intro ›").font(.custom("Verdana", size: 9)).underline().foregroundStyle(p.accent2)
+
+        // MARK: Hits
+        case .scoreboard:
+            // HOME = quests finished, AWAY = quests still open, clock = finished quests as minutes.
+            HStack(spacing: 7) {
+                PixelText("HOME", color: .white)
+                PixelText("\(Swift.min(done, 99))-\(open)", color: p.accent)
+                    .accessibilityLabel("\(done) finished, \(open) open")
+                PixelText("AWAY", color: .white)
+            }
+            Spacer(minLength: 0)
+            PixelText(String(format: "%02d'", Swift.min(done * 5, 90)), color: p.accent2)
+        case .wanted:
+            PixelText("$\(Swift.min(xp, 9_999_999))", color: p.accent2)
+            PixelText("X\(board.level)", color: .white).padding(.leading, 6)
+            Spacer(minLength: 0)
+            HStack(spacing: 2) {
+                ForEach(0..<Board.questsPerLevel, id: \.self) { i in
+                    PixelIcon(art: .wantedStar(i < lit ? p.accent : Color(white: 0.3)), scale: 1.4)
+                }
+            }
+            .accessibilityElement().accessibilityLabel("Wanted level \(lit) of \(Board.questsPerLevel)")
+        case .agi:
+            Text("Score:\(xp) of \(xp + open * 100)")
+            Spacer(minLength: 0)
+            Text("Sound:off")
+        case .icq:
+            PixelIcon(art: .flower(Color(red: 0.25, green: 0.70, blue: 0.15)), scale: 1.4)
+            Text("Online")
+            Spacer(minLength: 0)
+            Text("\(done) msgs · \(open)/\(max)").foregroundStyle(p.muted)
         }
     }
 

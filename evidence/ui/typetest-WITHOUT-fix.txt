@@ -1,5 +1,0 @@
-FAIL  [sidequest] cards HE quest, EN sub-goal  — field='s' want='slide 4: pricing' model='s'
-FAIL  [sidequest] cards EN quest, HE sub-goal  — field='ל' want='לסגור פתיח של 30 שניות.' model='ל'
-PASS  [sidequest] Tab moves title -> sub-goal, typing continues  — field='sub' want='sub' model='sub' caret=3/3 title='Title'
-FAIL  [sidequest] edit: sub-goal HE  — field='ת' want='תת יעד, עם פסיק.' model='ת'
-RESULT 1/4 passed

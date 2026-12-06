@@ -8,6 +8,7 @@ enum StatusStyle {
     case hpBar, hearts, arcade, tetris, sega, rpg
     case tape, nokia, calc, pet, dex
     case vhs, fastext, messenger, amp, loading
+    case scoreboard, wanted, agi, icq
 }
 
 /// Outline of the window, cards, fields and status strip.
@@ -23,9 +24,9 @@ enum TitleLayout { case left, centered, pinstripes }
 /// How the quest you're on is shown: sunken card with a side bar, a selection bar (inverted
 /// colors), or every quest in its own box with the current one outlined in the accent color.
 enum FocusStyle { case sunken, invert, box }
-enum Backdrop { case none, scanlines, dotGrid, sparkles }
+enum Backdrop { case none, scanlines, dotGrid, sparkles, pitch }
 enum Decor { case none, controlMenu, closeBox, signal, leds, solar, teletext, abxy }
-enum Band { case none, blocks, stripes([Color]), mosaic }
+enum Band { case none, blocks, stripes([Color]), mosaic, road }
 
 /// One look of the panel. Views read the active one through `Theme`.
 /// Each theme is its own small world (frame, title bar, icons, status strip), not a recolor.
@@ -221,6 +222,10 @@ struct Palette {
         case .messenger: return .messenger
         case .amp: return .amp
         case .flash: return .flash
+        case .pitch94: return .pitch94
+        case .wantedcity: return .wantedcity
+        case .lounge87: return .lounge87
+        case .uhoh: return .uhoh
         }
     }
 }

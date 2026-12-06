@@ -486,7 +486,7 @@ struct ThemePicker: View {
     }
 }
 
-/// 24 themes in four groups of six: group tabs, then a 3-wide grid of live mini previews.
+/// 28 themes in five groups (six each, four in Hits): group tabs, then a 3-wide grid of live mini previews.
 /// Clicking a tile switches and saves right away; quests, focus and position are untouched.
 struct ThemeGallery: View {
     @ObservedObject var model: AppModel

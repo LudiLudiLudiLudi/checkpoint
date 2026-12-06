@@ -297,11 +297,12 @@ import Testing
 }
 
 @Suite struct ThemeCatalogTests {
-    @Test func twentyFourThemesInFourGroupsOfSix() {
-        #expect(ThemeID.allCases.count == 24)
-        for g in ThemeGroup.allCases { #expect(g.themes.count == 6, "\(g) has \(g.themes.count)") }
-        #expect(Set(ThemeID.allCases.map(\.rawValue)).count == 24)
-        #expect(Set(ThemeID.allCases.map(\.displayName)).count == 24)
+    @Test func twentyEightThemesInFiveGroups() {
+        #expect(ThemeID.allCases.count == 28)
+        for g in ThemeGroup.allCases where g != .hits { #expect(g.themes.count == 6, "\(g) has \(g.themes.count)") }
+        #expect(ThemeGroup.hits.themes == [.pitch94, .wantedcity, .lounge87, .uhoh])
+        #expect(Set(ThemeID.allCases.map(\.rawValue)).count == 28)
+        #expect(Set(ThemeID.allCases.map(\.displayName)).count == 28)
         #expect(ThemeID.allCases.allSatisfy { !$0.displayName.isEmpty && $0.reference.count >= 40 })
     }
 

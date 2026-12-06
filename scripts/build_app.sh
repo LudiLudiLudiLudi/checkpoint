@@ -21,12 +21,12 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <plist version="1.0"><dict>
   <key>CFBundleName</key><string>Checkpoint</string>
   <key>CFBundleDisplayName</key><string>Checkpoint</string>
-  <key>CFBundleIdentifier</key><string>local.eyal.checkpoint</string>
+  <key>CFBundleIdentifier</key><string>${CP_BUNDLE_ID:-local.eyal.checkpoint}</string>
   <key>CFBundleExecutable</key><string>Checkpoint</string>
   <key>CFBundleIconFile</key><string>Checkpoint</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.3.0</string>
-  <key>CFBundleVersion</key><string>3</string>
+  <key>CFBundleShortVersionString</key><string>0.4.0</string>
+  <key>CFBundleVersion</key><string>4</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>

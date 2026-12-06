@@ -18,7 +18,7 @@ public enum ViewMode: String, Codable, CaseIterable {
 }
 
 /// Look of the panel. Raw values are what's saved, so don't rename them.
-/// The first four shipped in 0.2.0; the other twenty in 0.3.0. Names are evocative, not brand names.
+/// The first four shipped in 0.2.0; twenty more in 0.3.0; the Hits group in 0.4.0. Names are evocative, not brand names.
 public enum ThemeID: String, Codable, CaseIterable {
     // Desktop
     case minesweeper   // classic gray 95 window, LED counters, flag/mine/smiley (default)
@@ -48,6 +48,11 @@ public enum ThemeID: String, Codable, CaseIterable {
     case messenger     // 2000s instant messenger buddy list: sky-blue, buddies, Online dot
     case amp           // classic MP3 player skin: dark, gold pinstripes, green time, seek bar
     case flash         // 2002 Flash intro site: dark gradient, sparkles, glossy pills, LOADING bar
+    // Hits (0.4.0)
+    case pitch94       // 16-bit soccer: striped grass, white lines, navy scoreboard, HOME/AWAY score and clock
+    case wantedcity    // top-down 90s crime city: asphalt, road band, mission arrow, $ cash, wanted stars
+    case lounge87      // 80s EGA adventure: blue screen, white menu bar, red-bordered message boxes, Score: x of y
+    case uhoh          // late-90s ICQ-style pager: green flower status, white contact list, Online group
 
     public var displayName: String {
         switch self {
@@ -75,6 +80,10 @@ public enum ThemeID: String, Codable, CaseIterable {
         case .messenger: return "Buddy List"
         case .amp: return "Amp Skin"
         case .flash: return "Flash Intro 2002"
+        case .pitch94: return "Pitch 94"
+        case .wantedcity: return "Wanted City"
+        case .lounge87: return "Lounge Lizard 87"
+        case .uhoh: return "Uh-Oh! Pager"
         }
     }
 
@@ -105,6 +114,10 @@ public enum ThemeID: String, Codable, CaseIterable {
         case .messenger: return "MSN/ICQ-era buddy list: sky-blue gradient title, rounded window, green online buddies, grouped list."
         case .amp: return "Winamp 2-era player skin: dark charcoal, gold pinstripe title, green time digits, kbps readout, seek bar."
         case .flash: return "2002 Flash intro site: dark gradient, sparkles, tiny pixel lettering, glossy orange pills, LOADING bar, skip intro."
+        case .pitch94: return "FIFA 94-era 16-bit soccer: mown-stripe grass, white pitch lines, navy scoreboard with HOME/AWAY score and match clock."
+        case .wantedcity: return "Original GTA-era top-down city: dark asphalt, dashed road, yellow mission arrow, big green $ cash, wanted stars, multiplier."
+        case .lounge87: return "Leisure Suit Larry-era Sierra EGA adventure: blue screen, white menu bar, white message boxes with red border, Score: x of y."
+        case .uhoh: return "ICQ 99/2000-era contact list: green title, white list grouped under Online, green flower for online, red for away."
         }
     }
 
@@ -114,6 +127,7 @@ public enum ThemeID: String, Codable, CaseIterable {
         case .handheld, .nes8, .arcade, .blocks, .mega16, .snes16: return .consoles
         case .y2k, .walkman, .nokia, .calculator, .pocketpet, .fieldguide: return .gadgets
         case .lan, .vhs, .teletext, .messenger, .amp, .flash: return .screens
+        case .pitch94, .wantedcity, .lounge87, .uhoh: return .hits
         }
     }
 
@@ -150,7 +164,7 @@ public struct SavedPosition: Codable, Equatable {
 
 /// Picker groups, so 24 themes stay findable.
 public enum ThemeGroup: String, CaseIterable {
-    case desktop, consoles, gadgets, screens
+    case desktop, consoles, gadgets, screens, hits
 
     public var displayName: String {
         switch self {
@@ -158,6 +172,7 @@ public enum ThemeGroup: String, CaseIterable {
         case .consoles: return "Consoles"
         case .gadgets: return "Gadgets"
         case .screens: return "Screens & Net"
+        case .hits: return "Hits"
         }
     }
 

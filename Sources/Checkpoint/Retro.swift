@@ -57,6 +57,8 @@ enum PixelFont {
         "?": [".###.", "#...#", "....#", "...#.", "..#..", ".....", "..#.."],
         ">": ["#....", ".#...", "..#..", "...#.", "..#..", ".#...", "#...."],
         "<": ["....#", "...#.", "..#..", ".#...", "..#..", "...#.", "....#"],
+        "$": ["..#..", ".####", "#.#..", ".###.", "..#.#", "####.", "..#.."],
+        "'": ["#", "#", ".", ".", ".", ".", "."],
     ]
 
     static func glyph(_ c: Character) -> [String] {
@@ -338,6 +340,17 @@ struct BandView: View {
                 }
             }
             .frame(height: 6)
+        case .road:
+            // Asphalt strip with a dashed yellow center line.
+            Canvas { ctx, size in
+                ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(red: 0.24, green: 0.24, blue: 0.25)))
+                var x: CGFloat = 2
+                while x < size.width {
+                    ctx.fill(Path(CGRect(x: x, y: size.height / 2 - 1, width: 8, height: 2)), with: .color(Color(red: 1, green: 0.82, blue: 0.1)))
+                    x += 14
+                }
+            }
+            .frame(height: 8)
         }
     }
 }
@@ -381,6 +394,12 @@ struct BackdropView: View {
                         star.closeSubpath()
                         ctx.fill(star, with: .color(p.pattern))
                     }
+                }
+            case .pitch:
+                // Mown grass: wide alternating vertical stripes.
+                Canvas { ctx, size in
+                    var x: CGFloat = 0
+                    while x < size.width { ctx.fill(Path(CGRect(x: x, y: 0, width: 20, height: size.height)), with: .color(p.pattern)); x += 40 }
                 }
             }
         }
